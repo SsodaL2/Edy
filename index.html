@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>뭐하고 싶쏘?</title>
-<meta name="claude:search" content="두 사람만 쓰는 커플 소원 앱 '뭐하고 싶쏘?', 배달앱 스타일 웹앱. 주문자인 백곰이 먹고 싶은 것, 놀고 싶은 것, 비밀 소원을 주문서로 보내면 접수자인 해적 수달이 접수하고 완료 기록을 남긴다. 민트색 배달앱 스타일 화면, 바텀시트, 링크로 주고받는 주문 코드, 비밀번호 잠금 탭이 있다. 홈 화면에 설치하는 PWA.">
+<meta name="claude:search" content="두 사람만 쓰는 커플 소원 앱 '뭐하고 싶쏘?', 배달앱 스타일 웹앱. 백곰과 해적 수달이 서로 먹고 싶은 것, 놀고 싶은 것, 비밀 소원을 주문서로 보내면 받은 쪽이 접수하고 완료 기록을 남긴다. 민트색 배달앱 스타일 화면, 바텀시트, 링크로 주고받는 주문 코드, 비밀번호 잠금 탭이 있다. 홈 화면에 설치하는 PWA.">
 <meta name="description" content="에디와 쏘달 둘만의 배달앱 패러디 — 주문하고, 접수하고, 기록하쏘!">
 <meta name="theme-color" content="#2AC1BC">
 <link rel="manifest" href="./manifest.json">
@@ -62,7 +62,7 @@ img{max-width:100%;height:auto;-webkit-user-drag:none;user-select:none}
 </style>
 <header class="hd">
   <div class="hd-row">
-    <div class="logo"><h1>뭐하고 싶쏘?</h1><span class="vip">에디 전용 VIP</span></div>
+    <div class="logo"><h1>뭐하고 싶쏘?</h1><span class="vip" id="vipTag">에디 전용 VIP</span></div>
     <button class="chip" data-act="role" aria-label="역할 바꾸기"><span id="roleIcon"></span><span id="roleText">에디 모드</span></button>
   </div>
   <div class="bar">
@@ -177,6 +177,8 @@ img{max-width:100%;height:auto;-webkit-user-drag:none;user-select:none}
 <style>
 .oc{background:#fff;border-radius:20px;padding:14px;border:2px solid #ffd48a}
 .oc.acc{border-color:var(--mint)}
+.oc.in{border-color:#f7a1b5}
+.in .st{background:var(--rose-50);color:var(--rose)}
 .oc-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
 .st{font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;background:#fff3d6;color:#9a6000;white-space:nowrap}
 .acc .st{background:var(--mint-50);color:var(--mint-d)}
@@ -304,12 +306,12 @@ textarea.in{resize:none;font-size:14px}
 <!-- 주문하기 -->
 <div class="sheet" id="orderSheet" hidden>
   <div class="sc">
-    <div class="hdr"><div class="art"><img src="./img/eddy.png" alt=""></div>
+    <div class="hdr"><div class="art" id="oArt"></div>
       <div><span class="badge" id="oCat">뭐먹고싶쏘</span><h3 id="oTitle">과메기 먹고싶쏘</h3></div></div>
     <label class="fl" for="oTime">희망 시간</label>
     <input class="in" id="oTime" placeholder="예: 오늘 저녁 7시 / 주말 오후 2시">
     <div class="chips"><button data-act="time" data-v="지금 바로!">지금 바로!</button><button data-act="time" data-v="오늘 저녁">오늘 저녁</button><button data-act="time" data-v="이번 주말">이번 주말</button><button data-act="time" data-v="언제든 좋소">언제든 좋소</button></div>
-    <label class="fl" for="oNote">쏘달에게 남길 요청사항</label>
+    <label class="fl" for="oNote" id="oNoteL">쏘달에게 남길 요청사항</label>
     <input class="in" id="oNote" placeholder="예: 청양고추 팍팍! 데낄라랑 같이 먹고 싶소">
     <div class="row"><button class="btn g" data-act="close" data-target="orderSheet">취소</button><button class="btn m" id="oGo" data-act="submitOrder">주문서 만들고 보내기</button></div>
   </div>
@@ -371,10 +373,10 @@ textarea.in{resize:none;font-size:14px}
 <div class="sheet center" id="roleSheet" hidden>
   <div class="sc" style="text-align:center">
     <h3>누구로 접속했쏘?</h3>
-    <p class="ds" style="margin-bottom:0">내 휴대폰의 역할을 골라두면 맞춤 화면이 뜬달!</p>
+    <p class="ds" style="margin-bottom:0">이 휴대폰이 누구 건지 골라두쏘. 둘 다 주문하고, 받은 주문은 접수할 수 있달!</p>
     <div class="roles">
-      <button data-act="setRole" data-role="eddy" id="rEddy"><img src="./img/eddy.png" alt=""><b>에디 (주문자)</b><small>백곰 선장</small></button>
-      <button data-act="setRole" data-role="ssodal" id="rSsodal"><img src="./img/ssodal.png" alt=""><b>쏘달 (접수자)</b><small>해적 SP힐러</small></button>
+      <button data-act="setRole" data-role="eddy" id="rEddy"><img src="./img/eddy.png" alt=""><b>에디</b><small>백곰 선장</small></button>
+      <button data-act="setRole" data-role="ssodal" id="rSsodal"><img src="./img/ssodal.png" alt=""><b>쏘달</b><small>해적 SP힐러</small></button>
     </div>
     <button class="btn g" style="min-height:44px;font-size:15px;margin-top:12px" data-act="close" data-target="roleSheet">닫기</button>
   </div>
@@ -452,6 +454,7 @@ function load(){
   const o={...d,...s};
   o.menus={...d.menus,...(s.menus||{})};
   for(const k of ['orders','reviews','playLogs','loveLogs','doneIds'])if(!Array.isArray(o[k]))o[k]=[];
+  o.orders.forEach(x=>{if(x&&x.from!=='ssodal')x.from='eddy'});
   if(!Array.isArray(o.quickRecommends))o.quickRecommends=d.quickRecommends;
   if(s.dataVer!==DATA_VER){
     o.quickRecommends=d.quickRecommends;
@@ -468,6 +471,10 @@ const today=()=>{const d=new Date();return `${d.getFullYear()}. ${d.getMonth()+1
 const IMG={otter:'./img/ssodal',bear:'./img/eddy'};
 const art=id=>`<img src="${IMG[id]}.png" alt="" draggable="false">`;
 const face=id=>`<img src="${IMG[id]}-face.png" alt="" draggable="false">`;
+const WHO={eddy:{name:'에디',subj:'에디가',em:'🐻‍❄️',art:'bear'},ssodal:{name:'쏘달',subj:'쏘달이',em:'🦦',art:'otter'}};
+const other=r=>r==='eddy'?'ssodal':'eddy';
+const fromOf=o=>o&&o.from==='ssodal'?'ssodal':'eddy';
+const toOf=o=>other(fromOf(o));
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 function save(){store.set(KEY,JSON.stringify(S));render()}
 
@@ -484,11 +491,12 @@ function renderHeader(){
   $('#roleIcon').innerHTML=face(e?'bear':'otter');
   $('#roleText').textContent=e?'에디 모드':'쏘달 모드';
   $('#barAv').innerHTML=face(e?'bear':'otter');
-  $('#barG').textContent=e?'에디 선장님, 오늘 뭐 필요하쏘?':'쏘달 셰프님, 에디의 주문을 기다린달!';
+  $('#barG').textContent=e?'에디 선장님, 오늘 뭐 필요하쏘?':'쏘달 셰프님, 오늘 뭐 하고 싶쏘?';
+  $('#vipTag').textContent=WHO[S.role].name+' 전용 VIP';
   $('#rEddy').classList.toggle('on',e);$('#rSsodal').classList.toggle('on',!e);
 }
 function renderHero(){
-  const n=S.orders.length,p=S.orders.filter(o=>o.status==='pending').length;
+  const n=S.orders.length,p=S.orders.filter(o=>o.status==='pending'&&toOf(o)===S.role).length;
   if(S.role==='eddy'){
     $('#hero').innerHTML=`<div class="hero night">
       <svg class="deco" viewBox="0 0 400 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
@@ -496,7 +504,7 @@ function renderHero(){
         <path d="M318 22a20 20 0 1 0 22 30a16 16 0 1 1 -22 -30z" fill="#f7e7b0"/>
         <path d="M0 150Q60 136 120 150T240 150T400 146V180H0Z" fill="#14343f"/>
       </svg>
-      <div class="hero-tx"><p class="kick">에디 선장님 전용관</p><h2>오늘 소원은<br>무엇이든 배달한달!</h2><button class="pill" data-act="board">진행 중 주문 ${n}건 ›</button></div>
+      <div class="hero-tx"><p class="kick">에디 선장님 전용관</p><h2>${p?`쏘달이 보낸 주문<br>${p}건 도착했달!`:'오늘 소원은<br>무엇이든 배달한달!'}</h2><button class="pill" data-act="board">진행 중 주문 ${n}건 ›</button></div>
       <div class="hero-art">${art('bear')}</div></div>`;
   }else{
     $('#hero').innerHTML=`<div class="hero sand">
@@ -505,7 +513,7 @@ function renderHero(){
         <path d="M0 130Q90 96 190 126T400 112V180H0Z" fill="#efc47e"/>
         <path d="M0 160Q120 134 240 156T400 150V180H0Z" fill="#e3ae62"/>
       </svg>
-      <div class="hero-tx"><p class="kick">쏘달 주방 영업중</p><h2>${p?`새 주문 ${p}건<br>접수 기다린달!`:'주문 들어오면<br>바로 접수한달!'}</h2><button class="pill" data-act="board">주문 현황 보기 ›</button></div>
+      <div class="hero-tx"><p class="kick">쏘달 주방 영업중</p><h2>${p?`에디 주문 ${p}건<br>접수 기다린달!`:'오늘은 쏘달도<br>주문해 볼까쏘?'}</h2><button class="pill" data-act="board">주문 현황 보기 ›</button></div>
       <div class="hero-art">${art('otter')}</div></div>`;
   }
 }
@@ -517,37 +525,37 @@ function renderMenus(){
     const btn=c==='eat'?'주문하기':c==='play'?'미션 신청':'예약하기';
     $('#list-'+c).innerHTML=(S.menus[c]||[]).map(m=>`<div class="mc ${c}">
       <div class="th">${ico(m.icon||CAT[c].icon)}</div>
-      <div class="tx"><h4>${esc(m.title)}</h4><p>${esc(m.desc)}</p><div class="meta">${CAT[c].meta}</div></div>
+      <div class="tx"><h4>${esc(m.title)}</h4><p>${esc(m.desc)}</p><div class="meta">${c==='eat'?`배달팁 0원 · ${WHO[other(S.role)].name} 직배송`:CAT[c].meta}</div></div>
       <div class="side"><button class="go" data-act="order" data-cat="${c}" data-title="${esc(m.title)}">${btn}</button>${m.custom?`<button class="del" data-act="delMenu" data-cat="${c}" data-id="${esc(m.id)}">삭제</button>`:''}</div>
     </div>`).join('')||'<p class="empty">메뉴가 없달. 위에서 추가하쏘!</p>';
   }
 }
 function renderOrders(){
-  const el=$('#orders');
-  if(!S.orders.length){el.innerHTML=`<div class="emp"><div class="av">${face('otter')}</div><p>현재 진행 중인 주문이 없달!<br>위에서 메뉴를 골라보쏘.</p></div>`;return}
-  const isS=S.role==='ssodal';
+  const el=$('#orders'),me=S.role;
+  if(!S.orders.length){el.innerHTML=`<div class="emp"><div class="av">${face(WHO[me].art)}</div><p>현재 진행 중인 주문이 없달!<br>위에서 메뉴를 골라보쏘.</p></div>`;return}
   el.innerHTML=S.orders.map(o=>{
-    if(o.category==='love'&&!loveOpen)return `<div class="sec"><span class="ico">🔒</span><div><b>시크릿 주문 1건</b><p>${o.status==='accepted'?'쏘달 접수완료':'접수 대기중'} · 하고싶쏘 탭에서 확인</p></div><button class="go" data-act="goLove">열기</button></div>`;
-    const acc=o.status==='accepted';
+    const f=fromOf(o),t=toOf(o),mine=f===me,acc=o.status==='accepted';
+    const dir=mine?'내가 보낸 주문':`${WHO[f].subj} 보낸 주문`;
+    if(o.category==='love'&&!loveOpen)return `<div class="sec"><span class="ico">🔒</span><div><b>시크릿 주문 1건</b><p>${dir} · ${acc?`${WHO[t].name} 접수완료`:'접수 대기중'} · 하고싶쏘 탭에서 확인</p></div><button class="go" data-act="goLove">열기</button></div>`;
     const act=acc
       ?`<button class="main k" data-act="complete" data-id="${esc(o.id)}">${o.category==='play'?'🎉 미션 클리어!':o.category==='love'?'✨ 완료 & 로그 남기기':'✨ 완식! 리뷰 남기기'}</button>`
-      :isS?`<button class="main" data-act="accept" data-id="${esc(o.id)}">🦦 접수하고 답장 보내기</button>`
-          :`<div class="wait">⏳ 쏘달이 접수하면 알려준달</div>`;
-    return `<div class="oc ${acc?'acc':''}">
-      <div class="oc-top"><span class="st">${acc?'✅ 쏘달 접수완료!':'⏳ 주문 대기중'}</span><span class="c">${CAT[o.category].label}</span></div>
-      <div class="oc-mid"><div class="av">${face(acc?'otter':'bear')}</div><div>
+      :mine?`<div class="wait">⏳ ${WHO[t].subj} 접수하면 알려준달</div>`
+          :`<button class="main" data-act="accept" data-id="${esc(o.id)}">${WHO[me].em} 접수하고 답장 보내기</button>`;
+    return `<div class="oc ${acc?'acc':mine?'':'in'}">
+      <div class="oc-top"><span class="st">${acc?`✅ ${WHO[t].name} 접수완료!`:mine?'⏳ 접수 대기중':'🔔 새 주문 도착!'}</span><span class="c">${dir} · ${CAT[o.category].label}</span></div>
+      <div class="oc-mid"><div class="av">${face(WHO[acc?t:f].art)}</div><div>
         <h4>${esc(o.title)}</h4>
         <p class="d">⏰ ${esc(o.time||'언제든 좋소')}</p>
         ${o.note?`<p class="d">💬 “${esc(o.note)}”</p>`:''}
       </div></div>
-      <ol class="steps"><li class="on">주문 전송</li><li class="${acc?'on':''}">쏘달 접수</li><li>완료</li></ol>
+      <ol class="steps"><li class="on">${WHO[f].name} 주문</li><li class="${acc?'on':''}">${WHO[t].name} 접수</li><li>완료</li></ol>
       <div class="oc-act">${act}<button class="s2" data-act="resend" data-id="${esc(o.id)}">링크 재전송</button></div>
       <button class="oc-x" data-act="cancel" data-id="${esc(o.id)}">주문 취소</button>
     </div>`;
   }).join('');
 }
 function renderLogs(){
-  $('#log-eat').innerHTML=S.reviews.length?S.reviews.map(r=>`<div class="li"><div><b>${esc(r.title)}</b><p>${esc(r.comment)}</p></div><span class="r">${'★'.repeat(r.rating|0||5)}<br><span style="color:var(--mute);font-weight:400">${esc(r.date||'')}</span></span></div>`).join(''):'<p class="empty">아직 완료된 만찬 리뷰가 없달! 첫 주문을 넣어보쏘.</p>';
+  $('#log-eat').innerHTML=S.reviews.length?S.reviews.map(r=>`<div class="li"><div><b>${esc(r.title)}</b>${r.from?` <span style="font-size:12px;color:var(--mute)">${WHO[r.from==='ssodal'?'ssodal':'eddy'].name}의 주문</span>`:''}<p>${esc(r.comment)}</p></div><span class="r">${'★'.repeat(r.rating|0||5)}<br><span style="color:var(--mute);font-weight:400">${esc(r.date||'')}</span></span></div>`).join(''):'<p class="empty">아직 완료된 만찬 리뷰가 없달! 첫 주문을 넣어보쏘.</p>';
   $('#log-play').innerHTML=S.playLogs.length?S.playLogs.map(p=>`<div class="li"><b>🏅 ${esc(p.title)}</b><span class="r">${esc(p.date)} 클리어</span></div>`).join(''):'<p class="empty">액티비티를 끝내고 [미션 클리어]를 눌러보쏘!</p>';
   $('#log-love').innerHTML=S.loveLogs.length?S.loveLogs.map(l=>`<div class="li"><span>🔒 ${esc(l.title)}</span><span class="r" style="color:var(--rose)">${esc(l.date)} 완료</span></div>`).join(''):'<p class="empty">기록된 시크릿 로그가 없달.</p>';
   $('#pinHint').textContent=S.pin==='1234'?'두 사람만의 비밀번호 4자리를 입력하쏘 (처음 비밀번호: 1234 — 들어가서 꼭 바꾸쏘!)':'두 사람만의 비밀번호 4자리를 입력하쏘';
@@ -595,11 +603,13 @@ function openOrder(cat,title){
   $('#oTitle').textContent=title;
   $('#oTime').value='';$('#oNote').value='';
   $('#oGo').className='btn '+(cat==='love'?'r':'m');
+  $('#oArt').innerHTML=art(WHO[S.role].art);
+  $('#oNoteL').textContent=WHO[other(S.role)].name+'에게 남길 요청사항';
   openSheet('orderSheet');
 }
 function submitOrder(){
   if(!sel)return;
-  const o={id:'ord_'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),category:sel.cat,title:sel.title,time:$('#oTime').value.trim(),note:$('#oNote').value.trim(),status:'pending',createdAt:today()};
+  const o={id:'ord_'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),category:sel.cat,title:sel.title,time:$('#oTime').value.trim(),note:$('#oNote').value.trim(),status:'pending',createdAt:today(),from:S.role};
   S.orders.unshift(o);save();closeSheet('orderSheet');
   openShare(o,'new');
 }
@@ -626,7 +636,7 @@ function applyDone(o){
   if(S.doneIds.includes(o.id))return;
   S.doneIds.unshift(o.id);S.doneIds=S.doneIds.slice(0,400);
   const date=o.doneDate||today();
-  if(o.category==='eat')S.reviews.unshift({id:o.id,title:o.title,rating:o.review?.rating||5,comment:o.review?.comment||'완식!',date});
+  if(o.category==='eat')S.reviews.unshift({id:o.id,title:o.title,rating:o.review?.rating||5,comment:o.review?.comment||'완식!',date,from:fromOf(o)});
   else if(o.category==='play')S.playLogs.unshift({id:o.id,title:o.title,date});
   else S.loveLogs.unshift({id:o.id,title:o.title,date});
 }
@@ -642,20 +652,22 @@ function confirmDone(){
 /* ---------- 서버 없는 링크 동기화 ---------- */
 const enc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 function dec(s){s=s.trim().replace(/ /g,'+').replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return JSON.parse(decodeURIComponent(escape(atob(s))))}
-function payload(o){const p={id:o.id,category:o.category,title:o.title,time:o.time,note:o.note,status:o.status,createdAt:o.createdAt};if(o.review)p.review=o.review;if(o.doneDate)p.doneDate=o.doneDate;return p}
+function payload(o){const p={id:o.id,category:o.category,title:o.title,time:o.time,note:o.note,status:o.status,createdAt:o.createdAt,from:fromOf(o)};if(o.review)p.review=o.review;if(o.doneDate)p.doneDate=o.doneDate;return p}
 function linkFor(o){return location.href.split('#')[0].split('?')[0]+'#o='+enc(payload(o))}
 function shareText(o,url){
-  const head=o.status==='pending'?'🐻‍❄️ 에디의 주문서가 도착했달!':o.status==='accepted'?'🦦 쏘달이 주문을 접수했달!':'🎉 완료 기록이 도착했달!';
+  const f=fromOf(o),t=toOf(o);
+  const head=o.status==='pending'?`${WHO[f].em} ${WHO[f].name}의 주문서가 도착했달!`:o.status==='accepted'?`${WHO[t].em} ${WHO[t].subj} 주문을 접수했달!`:'🎉 완료 기록이 도착했달!';
   const what=o.category==='love'?'🔒 시크릿 주문':`「${o.title}」`;
   return `[뭐하고 싶쏘?] ${head}\n${what}\n${url}`;
 }
 function openShare(o,mode){
   share={o,url:linkFor(o)};
-  const T={new:['에디의 주문서가 생성되었달!','서버를 거치지 않는 비밀 주문 링크야. 카톡으로 보내면 받은 사람이 눌러서 바로 등록한달.'],
-    accept:['쏘달 접수완료! 답장 보내쏘','이 링크를 받으면 에디 앱에도 “접수완료”로 바뀐달.'],
+  const f=fromOf(o),t=toOf(o);
+  const T={new:[`${WHO[f].name}의 주문서가 생성되었달!`,`서버를 거치지 않는 비밀 주문 링크야. ${WHO[t].name}에게 카톡으로 보내면 눌러서 바로 등록한달.`],
+    accept:[`${WHO[t].name} 접수완료! 답장 보내쏘`,`이 링크를 받으면 ${WHO[f].name} 앱에도 “접수완료”로 바뀐달.`],
     done:['완료 소식도 보내줄까?','보내면 상대 앱의 리뷰·기록에도 똑같이 남는달. 안 보내도 내 앱엔 이미 저장됐쏘.'],
     resend:['비밀 주문 링크 다시 보내기','상대 앱에 안 보이면 이 링크를 다시 보내쏘.']}[mode];
-  $('#shArt').innerHTML=art(o.status==='pending'?'bear':'otter');
+  $('#shArt').innerHTML=art(WHO[o.status==='pending'?f:t].art);
   $('#shTitle').textContent=T[0];$('#shDesc').textContent=T[1];
   $('#shBox').textContent=shareText(o,share.url);
   openSheet('shareSheet');
@@ -689,7 +701,7 @@ function clean(o){
   if(!o||typeof o!=='object')return null;
   if(!CAT[o.category]||typeof o.id!=='string'||!o.title)return null;
   const s=(v,n)=>String(v??'').slice(0,n);
-  const r={id:s(o.id,40),category:o.category,title:s(o.title,60),time:s(o.time,60),note:s(o.note,200),status:['pending','accepted','completed'].includes(o.status)?o.status:'pending',createdAt:s(o.createdAt,20)};
+  const r={id:s(o.id,40),category:o.category,title:s(o.title,60),time:s(o.time,60),note:s(o.note,200),status:['pending','accepted','completed'].includes(o.status)?o.status:'pending',createdAt:s(o.createdAt,20),from:fromOf(o)};
   if(o.review&&typeof o.review==='object')r.review={rating:Math.min(5,Math.max(1,parseInt(o.review.rating)||5)),comment:s(o.review.comment,140)};
   if(o.doneDate)r.doneDate=s(o.doneDate,20);
   return r;
@@ -709,10 +721,11 @@ function importOrder(raw,fromUrl){
 function showArrival(o,fromUrl){
   arrived=o;
   const secret=o.category==='love'&&!loveOpen;
-  const head=o.status==='pending'?'📩 새 주문서가 도착했달!':o.status==='accepted'?'✅ 쏘달이 접수했달!':'🎉 완료 기록이 도착했달!';
-  const canAccept=o.status==='pending'&&S.role==='ssodal';
+  const f=fromOf(o),t=toOf(o);
+  const head=o.status==='pending'?`📩 ${WHO[f].name}의 주문서가 도착했달!`:o.status==='accepted'?`✅ ${WHO[t].subj} 접수했달!`:'🎉 완료 기록이 도착했달!';
+  const canAccept=o.status==='pending'&&t===S.role;
   const appNote=fromUrl&&!standalone()?`<div class="note" style="text-align:left">📱 <b>홈 화면 앱을 쓰고 있다면</b> 앱은 저장 공간이 따로라서 이 주문이 앱에는 안 보일 수 있달. 아래 버튼으로 복사한 뒤 앱의 [주문코드 입력]에 붙여넣으쏘.</div><button class="btn g" style="min-height:44px;font-size:15px;margin-top:8px" data-act="arrCopy">📋 주문 링크 복사</button>`:'';
-  $('#arrBody').innerHTML=`<div style="width:96px;height:115px;margin:0 auto 4px">${art(o.status==='pending'?'bear':'otter')}</div>
+  $('#arrBody').innerHTML=`<div style="width:96px;height:115px;margin:0 auto 4px">${art(WHO[o.status==='pending'?f:t].art)}</div>
     <h3>${head}</h3>
     <div style="margin:12px 0 0;background:#f6f8f9;border-radius:16px;padding:14px;text-align:left">
       <span class="badge ${o.category==='love'?'lv':''}">${CAT[o.category].label}</span>
@@ -720,8 +733,8 @@ function showArrival(o,fromUrl){
       ${secret?'<p class="d" style="margin:0;font-size:13px;color:var(--sub)">하고싶쏘 탭에서 비밀번호를 풀면 내용이 보인달</p>':`<p style="margin:0;font-size:13px;color:var(--sub)">⏰ ${esc(o.time||'언제든 좋소')}</p>${o.note?`<p style="margin:0;font-size:13px;color:var(--sub)">💬 “${esc(o.note)}”</p>`:''}${o.review?`<p style="margin:0;font-size:13px;color:var(--sub)">${'★'.repeat(o.review.rating)} ${esc(o.review.comment)}</p>`:''}`}
     </div>
     ${appNote}
-    <div class="stack">${canAccept?'<button class="btn m" data-act="arrAccept">🦦 지금 접수하고 답장 보내기</button>':''}<button class="btn ${canAccept?'g':'m'}" data-act="close" data-target="arrivalSheet">${canAccept?'나중에 할게':'확인했달!'}</button></div>`;
-  if(!canAccept&&o.status==='pending'&&S.role==='eddy')toast('쏘달(접수자) 모드에서 접수할 수 있달. 오른쪽 위에서 역할을 바꾸쏘.');
+    <div class="stack">${canAccept?`<button class="btn m" data-act="arrAccept">${WHO[S.role].em} 지금 접수하고 답장 보내기</button>`:''}<button class="btn ${canAccept?'g':'m'}" data-act="close" data-target="arrivalSheet">${canAccept?'나중에 할게':'확인했달!'}</button></div>`;
+  if(o.status==='pending'&&f===S.role)toast(`내가 보낸 주문이달! 이 폰이 ${WHO[t].name} 폰이면 오른쪽 위에서 역할을 바꾸쏘.`);
   openSheet('arrivalSheet');
 }
 function importManual(){
@@ -787,7 +800,7 @@ document.addEventListener('click',e=>{
     case 'tab':switchTab(d.tab);break;
     case 'close':closeSheet(d.target);break;
     case 'role':openSheet('roleSheet');break;
-    case 'setRole':S.role=d.role;save();closeSheet('roleSheet');toast(d.role==='eddy'?'🐻‍❄️ 에디(주문자) 모드로 바꿨달':'🦦 쏘달(접수자) 모드로 바꿨달');break;
+    case 'setRole':S.role=d.role;save();closeSheet('roleSheet');toast(`${WHO[d.role].em} ${WHO[d.role].name} 모드로 바꿨달`);break;
     case 'receive':openSheet('receiveSheet');break;
     case 'submitOrder':submitOrder();break;
     case 'accept':acceptOrder(d.id);break;
