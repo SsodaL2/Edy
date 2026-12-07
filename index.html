@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>뭐하고 싶쏘?</title>
+<meta name="claude:search" content="두 사람만 쓰는 커플 소원 앱 '뭐하고 싶쏘?', 배달앱 스타일 웹앱. 주문자인 백곰이 먹고 싶은 것, 놀고 싶은 것, 비밀 소원을 주문서로 보내면 접수자인 해적 수달이 접수하고 완료 기록을 남긴다. 민트색 배달앱 스타일 화면, 바텀시트, 링크로 주고받는 주문 코드, 비밀번호 잠금 탭이 있다. 홈 화면에 설치하는 PWA.">
+<meta name="description" content="에디와 쏘달 둘만의 배달앱 패러디 — 주문하고, 접수하고, 기록하쏘!">
+<meta name="theme-color" content="#2AC1BC">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="뭐하고싶쏘">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 장난스럽고 다정한 배달앱 패러디, 둘만 쓰는 앱
+   IDEA: 배달앱의 주문 → 접수 → 완료 흐름을 커플 소원 주문서로
+   PICTURE: 주문하는 백곰 에디(폰 들고), 접수하는 해적 수달 쏘달 — 자체 SVG
+   COLOUR/TYPE: 민트 #2AC1BC 주색, 밤바다 틸·사막 모래 보조, 로즈 포인트 / Jua + Noto Sans KR
+   LAYOUT: 480px 앱 셸, 고정 헤더·하단 탭, 바텀시트 */
+:root{color-scheme:light;--mint:#2AC1BC;--mint-d:#13958f;--mint-50:#e6f8f7;--teal:#183f4d;--gold:#d4a83a;--rose:#ec4769;--rose-50:#fff0f3;--ink:#1c2328;--sub:#5f6b74;--mute:#8d98a1;--line:#e6eaed;--bg:#f2f4f6;--sb:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{background:#dde4e8}
+body{margin:0;font:15px/1.5 'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic',sans-serif;color:var(--ink);overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+body.lock{overflow:hidden}
+.jua,h1,h2,h3,h4{font-family:'Jua','Noto Sans KR',sans-serif;font-weight:400}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+button:active{transform:scale(.97)}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+[hidden]{display:none!important}
+svg,img{display:block}
+img{max-width:100%;height:auto;-webkit-user-drag:none;user-select:none}
+.app{max-width:480px;margin:0 auto;min-height:100dvh;background:var(--bg);position:relative;padding-bottom:calc(92px + var(--sb));box-shadow:0 0 40px rgba(0,0,0,.08)}
+@media (max-width:370px){.vip{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+
+<style>
+.hd{position:relative;z-index:30;background:var(--mint);color:#fff;padding:max(14px,env(safe-area-inset-top)) 16px 14px;border-radius:0 0 24px 24px;box-shadow:0 6px 16px rgba(42,193,188,.25)}
+.hd-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.logo{display:flex;align-items:center;gap:8px}
+.logo h1{margin:0;font-size:clamp(23px,6.6vw,27px);letter-spacing:-.5px;line-height:1;white-space:nowrap}
+.vip{font-size:12px;font-weight:700;background:rgba(255,255,255,.22);padding:3px 8px;border-radius:99px;white-space:nowrap}
+.chip{background:#fff;color:var(--ink);font-size:13px;font-weight:700;padding:6px 12px;border-radius:99px;display:flex;gap:5px;align-items:center;box-shadow:0 2px 6px rgba(0,0,0,.08);min-height:36px;white-space:nowrap}
+.bar{background:#fff;color:var(--ink);border-radius:18px;padding:8px 8px 8px 10px;display:flex;align-items:center;gap:10px}
+.av{width:46px;height:46px;border-radius:50%;background:var(--mint-50);flex:none;overflow:hidden}
+.av img{width:100%;height:100%;object-fit:cover}
+#roleIcon img{width:22px;height:22px;border-radius:50%;background:var(--mint-50)}
+.bar .t{flex:1}
+.bar .g{font-size:16px;margin:0;line-height:1.3}
+.bar .s{font-size:12px;color:var(--sub);margin:0}
+.btn-k{background:var(--ink);color:#fff;font-size:13px;font-weight:700;padding:0 12px;border-radius:12px;flex:none;min-height:44px}
+</style>
+<header class="hd">
+  <div class="hd-row">
+    <div class="logo"><h1>뭐하고 싶쏘?</h1><span class="vip">에디 전용 VIP</span></div>
+    <button class="chip" data-act="role" aria-label="역할 바꾸기"><span id="roleIcon"></span><span id="roleText">에디 모드</span></button>
+  </div>
+  <div class="bar">
+    <div class="av" id="barAv"></div>
+    <div class="t">
+      <p class="g jua" id="barG">에디 선장님, 오늘 뭐 필요하쏘?</p>
+      <p class="s">SP힐러 쏘달 대기중 · 로컬 비밀보장 100%</p>
+    </div>
+    <button class="btn-k" data-act="receive">주문코드 입력</button>
+  </div>
+</header>
+
+<main style="padding:0 14px">
+
+<style>
+.inst{display:flex;align-items:center;gap:10px;background:#fff;border:1.5px dashed var(--mint);border-radius:16px;padding:10px 10px 10px 14px;margin-top:14px}
+.inst p{flex:1;margin:0;font-size:13px;color:var(--sub)}
+.inst b{display:block;color:var(--ink);font-size:14px}
+.inst .go{min-height:40px}
+.inst .x{color:var(--mute);font-size:18px;width:32px;height:40px}
+.hero{position:relative;overflow:hidden;border-radius:22px;min-height:176px;display:flex;margin:14px 0 20px}
+.hero.night{background:var(--teal);color:#fff}
+.hero.sand{background:#f6d8a2;color:#4a2c17}
+.hero .deco{position:absolute;inset:0;width:100%;height:100%}
+.hero-tx{position:relative;z-index:1;padding:18px 0 18px 18px;flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.kick{margin:0;font-size:13px;font-weight:700;opacity:.85}
+.hero h2{margin:0;font-size:clamp(21px,6vw,25px);line-height:1.2}
+.pill{margin-top:auto;font-size:13px;font-weight:700;padding:0 14px;border-radius:99px;min-height:36px}
+.night .pill{background:var(--mint);color:#fff}
+.sand .pill{background:#fff;color:#4a2c17}
+.hero-art{position:relative;z-index:1;width:clamp(120px,35vw,152px);flex:none;align-self:center;margin:8px 10px 8px 0}
+.hero-art img{width:100%;filter:drop-shadow(0 4px 8px rgba(0,0,0,.18))}
+</style>
+<div id="installBox"></div>
+<section id="hero"></section>
+
+<style>
+.sh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 10px}
+.sh h3{margin:0;font-size:20px}
+.sh .sub{font-size:13px;color:var(--mute);font-family:'Noto Sans KR',sans-serif}
+.sh .sub2{display:block;font-family:'Noto Sans KR',sans-serif;font-size:13px;color:var(--mute);margin-top:1px;line-height:1.35}
+.ghost{font-size:13px;font-weight:700;color:var(--mint-d);background:var(--mint-50);padding:0 12px;border-radius:99px;min-height:36px;white-space:nowrap}
+.qgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:24px}
+.qt{background:#fff;border:2px solid #c9efed;border-radius:18px;padding:12px;display:flex;gap:10px;text-align:left;align-items:flex-start;min-height:74px}
+.qt .em{font-size:26px;line-height:1.1}
+.em .bunny{width:30px;height:30px}
+.th .bunny{width:44px;height:44px}
+.qt b{display:block;font-family:'Jua',sans-serif;font-weight:400;font-size:16px;line-height:1.2}
+.qt small{display:block;font-size:13px;color:var(--mute);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+</style>
+<section>
+  <div class="sh"><h3>✨ 오늘 이건 어떻쏘?<span class="sub2">오늘의 애정 시그널 빠르게 쏘기!</span></h3></div>
+  <div class="qgrid" id="quick"></div>
+</section>
+
+<style>
+.list{display:grid;gap:10px}
+.mc{background:#fff;border-radius:18px;padding:12px;display:flex;align-items:center;gap:12px;border:1px solid var(--line)}
+.th{width:58px;height:58px;border-radius:15px;background:var(--mint-50);display:grid;place-items:center;font-size:28px;flex:none}
+.mc .tx{flex:1}
+.mc h4{margin:0;font-size:17px;line-height:1.25}
+.mc p{margin:1px 0 0;font-size:13px;color:var(--sub)}
+.mc .meta{font-size:13px;color:var(--mint-d);font-weight:700;margin-top:2px}
+.go{background:var(--mint);color:#fff;font-family:'Jua',sans-serif;font-size:15px;padding:0 14px;border-radius:12px;flex:none;min-height:44px;white-space:nowrap}
+.side{display:flex;flex-direction:column;align-items:center;gap:4px;flex:none}
+.del{font-size:12px;color:var(--mute);text-decoration:underline;min-height:24px}
+.play .th{background:#fff4dc}.play .go{background:var(--ink)}.play .meta{color:#b7791f}
+.love .th{background:var(--rose-50)}.love .go{background:var(--rose)}.love .meta{color:var(--rose)}
+.box{background:#fff;border-radius:18px;padding:14px;border:1px solid var(--line);margin-top:14px}
+.box h4{margin:0 0 6px;font-size:16px}
+.li{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:9px 0;border-top:1px dashed var(--line);font-size:14px}
+.li:first-of-type{border-top:0}
+.li .r{flex:none;font-size:13px;font-weight:700;color:var(--mint-d);white-space:nowrap}
+.li p{margin:2px 0 0;color:var(--sub);font-size:13px}
+.empty{color:var(--mute);text-align:center;padding:10px 0;font-size:13px;margin:0}
+.lockc{background:var(--ink);color:#fff;border-radius:24px;padding:26px 20px;text-align:center}
+.lockc h3{margin:6px 0 2px;font-size:22px}
+.lockc p{margin:0;font-size:13px;color:#aab4bb}
+.pin{width:176px;text-align:center;font-size:28px;letter-spacing:.5em;background:#2a3339;border:1.5px solid #3a454c;border-radius:14px;padding:8px 0 8px .5em;color:#fff;margin:14px auto 12px;display:block;outline:none;font-family:inherit}
+.pin:focus{border-color:var(--mint)}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.tools{display:flex;gap:6px;align-items:center}
+.lnk{font-size:13px;color:var(--mute);text-decoration:underline;min-height:36px;padding:0 4px}
+</style>
+<section id="tab-eat" class="tab">
+  <div class="sh"><h3>🦞 뭐먹고싶쏘<span class="sub2">해적만찬 말만합쇼, 대령이요!</span></h3><button class="ghost" data-act="add" data-cat="eat">+ 메뉴 제안</button></div>
+  <div class="list" id="list-eat"></div>
+  <div class="box"><h4>📝 최근 완식 &amp; 리뷰</h4><div id="log-eat"></div></div>
+</section>
+<section id="tab-play" class="tab" hidden>
+  <div class="sh"><h3>♨️ 놀고싶쏘<span class="sub2">주말 퀘스트</span></h3><button class="ghost" data-act="add" data-cat="play">+ 놀거리 추가</button></div>
+  <div class="list" id="list-play"></div>
+  <div class="box"><h4>🏆 미션 클리어 누적 기록</h4><div id="log-play"></div></div>
+</section>
+<section id="tab-love" class="tab" hidden>
+  <div class="lockc" id="loveLock">
+    <div style="font-size:36px">🔒</div>
+    <h3>시크릿 항해 구역</h3>
+    <p id="pinHint">두 사람만의 비밀번호 4자리를 입력하쏘</p>
+    <input class="pin" id="pin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••" aria-label="비밀번호 4자리">
+    <button class="go" style="padding:0 26px;font-size:17px" data-act="unlock">잠금 해제</button>
+  </div>
+  <div id="loveIn" hidden>
+    <div class="sh"><h3 style="color:var(--rose)">💘 하고싶쏘<span class="sub2">시크릿 예약소</span></h3>
+      <div class="tools"><button class="lnk" data-act="pin">비번변경</button><button class="lnk" data-act="lock">잠그기</button><button class="ghost" style="color:var(--rose);background:var(--rose-50)" data-act="add" data-cat="love">+ 추가</button></div></div>
+    <div class="list" id="list-love"></div>
+    <div class="box" style="background:#fff8fa;border-color:#ffd9e2"><h4 style="color:#b8274a">🕯️ 시크릿 로그 <span class="sub" style="font-size:12px">로컬 전용 · 리뷰 없음</span></h4><div id="log-love"></div></div>
+  </div>
+</section>
+
+<style>
+.oc{background:#fff;border-radius:20px;padding:14px;border:2px solid #ffd48a}
+.oc.acc{border-color:var(--mint)}
+.oc-top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.st{font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;background:#fff3d6;color:#9a6000;white-space:nowrap}
+.acc .st{background:var(--mint-50);color:var(--mint-d)}
+.oc-top .c{font-size:13px;color:var(--mute)}
+.oc-mid{display:flex;gap:12px;align-items:center}
+.oc .av{width:54px;height:54px}
+.oc h4{margin:0;font-size:19px;line-height:1.25}
+.oc .d{margin:2px 0 0;font-size:13px;color:var(--sub)}
+.steps{list-style:none;margin:14px 0 12px;padding:0;display:grid;grid-template-columns:repeat(3,1fr);font-size:12px}
+.steps li{position:relative;text-align:center;padding-top:18px;color:var(--mute);font-weight:700}
+.steps li::before{content:'';position:absolute;top:2px;left:50%;width:13px;height:13px;margin-left:-6.5px;border-radius:50%;background:#dde3e7;z-index:1}
+.steps li::after{content:'';position:absolute;top:7px;left:-50%;width:100%;height:3px;background:#dde3e7}
+.steps li:first-child::after{display:none}
+.steps li.on{color:var(--mint-d)}.steps li.on::before,.steps li.on::after{background:var(--mint)}
+.oc-act{display:flex;gap:8px;align-items:stretch}
+.oc-act .main{flex:1;min-height:46px;border-radius:14px;font-family:'Jua',sans-serif;font-size:16px;background:var(--mint);color:#fff}
+.oc-act .main.k{background:var(--ink)}
+.oc-act .wait{flex:1;min-height:46px;border-radius:14px;background:#fff7e6;color:#9a6000;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center;text-align:center;padding:0 8px}
+.oc-act .s2{background:#eef1f3;color:var(--sub);border-radius:14px;padding:0 12px;font-size:13px;font-weight:700;min-height:46px;white-space:nowrap}
+.oc-x{display:block;margin:8px auto 0;font-size:12px;color:var(--mute);text-decoration:underline;min-height:28px}
+.sec{display:flex;align-items:center;gap:12px;background:var(--ink);color:#fff;border-radius:20px;padding:14px}
+.sec .ico{font-size:26px}
+.sec b{display:block;font-family:'Jua',sans-serif;font-weight:400;font-size:17px}
+.sec p{margin:0;font-size:13px;color:#aab4bb}
+.sec .go{margin-left:auto;background:var(--rose)}
+.emp{background:#fff;border-radius:20px;padding:16px;display:flex;align-items:center;gap:12px;border:1px dashed #cfd7dc}
+.emp .av{width:60px;height:60px}
+.emp p{margin:0;font-size:14px;color:var(--sub)}
+</style>
+<section id="board" style="margin-top:26px;scroll-margin-top:150px">
+  <div class="sh"><h3>🧾 실시간 주문/접수 현황</h3><span class="sub">기기 안에만 저장</span></div>
+  <div class="list" id="orders"></div>
+</section>
+
+</main>
+
+<style>
+.nav{position:fixed;bottom:0;left:0;right:0;max-width:480px;margin:0 auto;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);padding:6px 8px calc(6px + var(--sb));z-index:30;box-shadow:0 -4px 16px rgba(0,0,0,.05)}
+.nav button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 0;color:#a3adb5;min-height:54px;position:relative}
+.nav .ic{font-size:22px;line-height:1.15;filter:grayscale(1);opacity:.6}
+.nav .lb{font-family:'Jua',sans-serif;font-size:14px}
+.nav .on{color:var(--mint-d)}.nav .on .ic{filter:none;opacity:1}
+.nav .on.lv{color:var(--rose)}
+.nav .bd{position:absolute;top:2px;left:calc(50% + 10px);background:var(--rose);color:#fff;font-size:11px;font-weight:700;min-width:18px;height:18px;border-radius:9px;display:grid;place-items:center;padding:0 5px}
+</style>
+<nav class="nav" aria-label="메뉴">
+  <button data-act="tab" data-tab="eat" id="nav-eat" class="on"><span class="ic">🦞</span><span class="lb">뭐먹고싶쏘</span></button>
+  <button data-act="tab" data-tab="play" id="nav-play"><span class="ic">♨️</span><span class="lb">놀고싶쏘</span></button>
+  <button data-act="tab" data-tab="love" id="nav-love" class="lv"><span class="ic">💘</span><span class="lb">하고싶쏘</span></button>
+</nav>
+</div>
+
+<style>
+.sheet{position:fixed;inset:0;z-index:50;background:rgba(15,20,24,.55);display:flex;align-items:flex-end;justify-content:center}
+.sheet.center{align-items:center;padding:18px}
+.sc{position:relative;background:#fff;width:100%;max-width:480px;border-radius:26px 26px 0 0;padding:22px 20px calc(20px + var(--sb));max-height:92dvh;overflow:auto;animation:up .26s ease-out}
+.center .sc{border-radius:26px;max-width:380px;padding-bottom:20px;animation:pop .24s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:.3}}
+@keyframes pop{from{transform:scale(.94);opacity:0}}
+.sc h3{margin:0;font-size:23px;line-height:1.25}
+.sc .ds{margin:4px 0 14px;font-size:14px;color:var(--sub)}
+.hdr{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.hdr .art{width:64px;height:77px;flex:none}
+.badge{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:7px;background:var(--mint-50);color:var(--mint-d)}
+.badge.lv{background:var(--rose-50);color:var(--rose)}
+.fl{display:block;font-size:13px;font-weight:700;color:var(--sub);margin:12px 0 6px}
+.in{width:100%;border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;font-size:16px;font-family:inherit;background:#fff;color:var(--ink);outline:none}
+.in:focus{border-color:var(--mint)}
+textarea.in{resize:none;font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips button{font-size:13px;font-weight:700;padding:0 11px;min-height:32px;border-radius:99px;background:#f1f4f6;color:var(--sub)}
+.btn{min-height:52px;border-radius:16px;font-family:'Jua',sans-serif;font-size:18px;display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:0 12px}
+.btn.m{background:var(--mint);color:#fff}.btn.g{background:#eef1f3;color:var(--sub)}.btn.r{background:var(--rose);color:#fff}.btn.k{background:var(--ink);color:#fff}
+.row{display:flex;gap:8px;margin-top:18px}
+.row .g{flex:0 0 32%}
+.stack{display:grid;gap:8px;margin-top:16px}
+.code{background:#f1f4f6;padding:12px;border-radius:14px;font:12px/1.45 ui-monospace,Menlo,monospace;color:var(--sub);word-break:break-all;max-height:110px;overflow:auto;white-space:pre-wrap;user-select:all;-webkit-user-select:all}
+.note{background:#fff8e8;border-radius:14px;padding:12px;font-size:13px;color:#7a5200;margin-top:12px}
+.stars{display:flex;gap:4px;justify-content:center;margin:10px 0 4px}
+.stars button{font-size:34px;color:#dfe4e8;width:46px;height:46px}
+.stars button.on{color:#ffb400}
+.roles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.roles button{border:2px solid var(--line);border-radius:20px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.roles button.on{border-color:var(--mint);background:var(--mint-50)}
+.roles img{width:92px}
+.roles b{font-family:'Jua',sans-serif;font-weight:400;font-size:17px}
+.roles small{font-size:12px;color:var(--mute)}
+.wel{border:4px solid var(--mint);text-align:center}
+.wel .pic{background:var(--mint-50);border-radius:18px;padding:10px 0;margin-bottom:12px;display:flex;justify-content:center;gap:0;align-items:flex-end}
+.wel .pic img{width:118px}
+.xmas{display:inline-block;background:#e33b3b;color:#fff;font-size:12px;font-weight:700;padding:4px 12px;border-radius:99px;margin-bottom:8px}
+.quote{font-size:14px;line-height:1.65;color:#3d474e;background:#f6f8f9;border-radius:16px;padding:14px;text-align:left;word-break:keep-all;margin:10px 0 0}
+.snow{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.snow i{position:absolute;top:-12px;width:7px;height:7px;border-radius:50%;background:#fff;opacity:.85;animation:fall linear infinite}
+@keyframes fall{to{transform:translate(20px,105vh)}}
+.how{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:10px}
+.how li{background:#f6f8f9;border-radius:14px;padding:12px 14px;font-size:14px}
+.how b{display:block;font-family:'Jua',sans-serif;font-weight:400;font-size:16px;margin-bottom:2px}
+.pk{display:flex;gap:10px;align-items:center}
+.pv{width:52px;height:52px;border-radius:14px;background:var(--mint-50);display:grid;place-items:center;font-size:28px;flex:none}
+.pv .bunny{width:40px;height:40px}
+.etabs{display:flex;gap:6px;overflow-x:auto;margin:10px -20px 8px;padding:0 20px;scrollbar-width:none}
+.etabs::-webkit-scrollbar{display:none}
+.etabs button{flex:none;font-size:13px;font-weight:700;padding:0 12px;min-height:34px;border-radius:99px;background:#f1f4f6;color:var(--sub);white-space:nowrap}
+.etabs button.on{background:var(--ink);color:#fff}
+.egrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:4px;max-height:232px;overflow-y:auto;background:#f8fafb;border-radius:14px;padding:6px}
+.egrid button{height:44px;font-size:26px;border-radius:10px;display:grid;place-items:center}
+.egrid button.on{background:var(--mint-50);box-shadow:inset 0 0 0 2px var(--mint)}
+.egrid .bunny{width:34px;height:34px}
+.toast{position:fixed;left:50%;bottom:calc(96px + var(--sb));transform:translateX(-50%);background:rgba(28,35,40,.95);color:#fff;padding:12px 18px;border-radius:14px;font-size:14px;z-index:90;width:max-content;max-width:88vw;text-align:center;animation:pop .2s ease-out}
+</style>
+
+<!-- 크리스마스 환영 모달 -->
+<div class="sheet center" id="welcome" data-lock="1" hidden>
+  <div class="snow"><i style="left:8%;animation-duration:7s"></i><i style="left:22%;animation-duration:9s;animation-delay:-3s"></i><i style="left:37%;animation-duration:6s;animation-delay:-1s"></i><i style="left:51%;animation-duration:10s;animation-delay:-5s"></i><i style="left:66%;animation-duration:8s;animation-delay:-2s"></i><i style="left:80%;animation-duration:7.5s;animation-delay:-4s"></i><i style="left:92%;animation-duration:9.5s;animation-delay:-6s"></i></div>
+  <div class="sc wel">
+    <div class="pic"><img src="./img/ssodal.png" alt="쏘달"><img src="./img/eddy.png" alt="에디"></div>
+    <span class="xmas">🎄 MERRY CHRISTMAS &amp; NEW VOYAGE</span>
+    <h3>출항을 환영한달! 🏴‍☠️</h3>
+    <p class="quote">"에디, 쏘달과 행복한 신혼 항해를 함께 떠나게 된 것을 환영한달! 앞으로 쏘달과 인생의 바다를 정복하며 전설을 써 보겠쏘? 그대의 전투력 향상을 위해 언제나 해적 만찬으로 당신의 대미지를 감소하고 공격력의 500%만큼 치유하는 SP힐러 쏘달이 여기 있달!"</p>
+    <button class="btn m" style="margin-top:16px" data-act="welcome">쏘달호 승선하기 ⚓</button>
+  </div>
+</div>
+
+<!-- 주문하기 -->
+<div class="sheet" id="orderSheet" hidden>
+  <div class="sc">
+    <div class="hdr"><div class="art"><img src="./img/eddy.png" alt=""></div>
+      <div><span class="badge" id="oCat">뭐먹고싶쏘</span><h3 id="oTitle">과메기 먹고싶쏘</h3></div></div>
+    <label class="fl" for="oTime">희망 시간</label>
+    <input class="in" id="oTime" placeholder="예: 오늘 저녁 7시 / 주말 오후 2시">
+    <div class="chips"><button data-act="time" data-v="지금 바로!">지금 바로!</button><button data-act="time" data-v="오늘 저녁">오늘 저녁</button><button data-act="time" data-v="이번 주말">이번 주말</button><button data-act="time" data-v="언제든 좋소">언제든 좋소</button></div>
+    <label class="fl" for="oNote">쏘달에게 남길 요청사항</label>
+    <input class="in" id="oNote" placeholder="예: 청양고추 팍팍! 데낄라랑 같이 먹고 싶소">
+    <div class="row"><button class="btn g" data-act="close" data-target="orderSheet">취소</button><button class="btn m" id="oGo" data-act="submitOrder">주문서 만들고 보내기</button></div>
+  </div>
+</div>
+
+<!-- 공유 -->
+<div class="sheet center" id="shareSheet" hidden>
+  <div class="sc" style="text-align:center">
+    <div style="width:80px;height:96px;margin:0 auto 6px" id="shArt"></div>
+    <h3 id="shTitle">주문서가 생성되었달!</h3>
+    <p class="ds" id="shDesc"></p>
+    <div class="code" id="shBox"></div>
+    <div class="stack">
+      <button class="btn m" data-act="share">💬 카톡으로 보내기</button>
+      <button class="btn k" data-act="copy">📋 링크 복사하기</button>
+      <button class="btn g" style="min-height:44px;font-size:15px" data-act="close" data-target="shareSheet">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- 주문코드 받기 -->
+<div class="sheet center" id="receiveSheet" hidden>
+  <div class="sc">
+    <h3>📩 비밀 주문 링크 받기</h3>
+    <p class="ds">카톡으로 받은 메시지나 링크를 통째로 붙여넣으쏘. 코드만 알아서 찾아낸달!</p>
+    <textarea class="in" id="rcv" rows="4" placeholder="여기에 붙여넣기..."></textarea>
+    <button class="btn g" style="min-height:44px;font-size:15px;margin-top:8px" data-act="paste">📋 클립보드에서 붙여넣기</button>
+    <div class="row"><button class="btn g" data-act="close" data-target="receiveSheet">닫기</button><button class="btn m" data-act="import">내 앱에 등록하기</button></div>
+  </div>
+</div>
+
+<!-- 주문 도착 -->
+<div class="sheet center" id="arrivalSheet" hidden>
+  <div class="sc" style="text-align:center" id="arrBody"></div>
+</div>
+
+<!-- 완료 -->
+<div class="sheet" id="doneSheet" hidden>
+  <div class="sc" id="doneBody"></div>
+</div>
+
+<!-- 메뉴 추가 -->
+<div class="sheet center" id="addSheet" hidden>
+  <div class="sc">
+    <h3 id="addTitle">새 메뉴 제안하기</h3>
+    <label class="fl" for="mName">이름</label>
+    <input class="in" id="mName" maxlength="40" placeholder="예: 대방어회">
+    <label class="fl" for="mDesc">간단한 설명</label>
+    <input class="in" id="mDesc" maxlength="60" placeholder="예: 제철 기름진 방어 한 접시">
+    <label class="fl" for="mIcon">아이콘 고르기</label>
+    <div class="pk"><div class="pv" id="mIconPv"></div><input class="in" id="mIcon" maxlength="8" placeholder="키보드 이모지 직접 입력도 OK"></div>
+    <div class="etabs" id="eTabs"></div>
+    <div class="egrid" id="eGrid"></div>
+    <div class="row"><button class="btn g" data-act="close" data-target="addSheet">취소</button><button class="btn m" data-act="saveMenu">추가하기</button></div>
+  </div>
+</div>
+
+<!-- 역할 -->
+<div class="sheet center" id="roleSheet" hidden>
+  <div class="sc" style="text-align:center">
+    <h3>누구로 접속했쏘?</h3>
+    <p class="ds" style="margin-bottom:0">내 휴대폰의 역할을 골라두면 맞춤 화면이 뜬달!</p>
+    <div class="roles">
+      <button data-act="setRole" data-role="eddy" id="rEddy"><img src="./img/eddy.png" alt=""><b>에디 (주문자)</b><small>백곰 선장</small></button>
+      <button data-act="setRole" data-role="ssodal" id="rSsodal"><img src="./img/ssodal.png" alt=""><b>쏘달 (접수자)</b><small>해적 SP힐러</small></button>
+    </div>
+    <button class="btn g" style="min-height:44px;font-size:15px;margin-top:12px" data-act="close" data-target="roleSheet">닫기</button>
+  </div>
+</div>
+
+<!-- 비밀번호 변경 -->
+<div class="sheet center" id="pinSheet" hidden>
+  <div class="sc">
+    <h3>🔑 비밀번호 바꾸기</h3>
+    <p class="ds">이 휴대폰에만 저장된달. 둘이 같은 번호로 맞춰두면 편하쏘.</p>
+    <input class="in" id="pin1" type="password" inputmode="numeric" maxlength="4" placeholder="새 비밀번호 4자리">
+    <input class="in" id="pin2" type="password" inputmode="numeric" maxlength="4" placeholder="한 번 더" style="margin-top:8px">
+    <div class="row"><button class="btn g" data-act="close" data-target="pinSheet">취소</button><button class="btn r" data-act="savePin">변경하기</button></div>
+  </div>
+</div>
+
+<!-- 설치 안내 -->
+<div class="sheet center" id="installSheet" hidden>
+  <div class="sc">
+    <h3>📲 홈 화면에 쏘달 앱 추가</h3>
+    <ul class="how">
+      <li><b>아이폰 (Safari)</b>아래쪽 공유 버튼 <span aria-hidden="true">⬆️</span> → ‘홈 화면에 추가’ → 추가</li>
+      <li><b>안드로이드 (Chrome·삼성 인터넷)</b>오른쪽 위 ⋮ 메뉴 → ‘홈 화면에 추가’ 또는 ‘앱 설치’</li>
+      <li><b>카톡에서 열었다면</b>먼저 오른쪽 아래 ⋯ → ‘다른 브라우저로 열기’ 후 위 방법대로 하쏘</li>
+    </ul>
+    <button class="btn m" style="margin-top:16px" data-act="close" data-target="installSheet">알겠달!</button>
+  </div>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+const KEY='ssodal_app_v1';
+const CAT={eat:{label:'🦞 뭐먹고싶쏘',icon:'🍽️',meta:'배달팁 0원 · 쏘달 직배송'},play:{label:'♨️ 놀고싶쏘',icon:'🎈',meta:'퀘스트 보상 · 추억 +1'},love:{label:'💘 하고싶쏘',icon:'💌',meta:'리뷰 없음 · 기록만 남김'}};
+
+const DATA_VER=2;
+const DEFAULT_DATA={
+  dataVer:DATA_VER,
+  role:'eddy',
+  pin:'1234',
+  quickRecommends:[
+    {id:'q1',category:'play',title:'심청이로 가고싶쏘',desc:'허심청 온천에서 피로 싹 풀기',icon:'♨️'},
+    {id:'q2',category:'eat',title:'과메기 먹고싶쏘',desc:'제철 쫀득 과메기 + 쌈야채 한상',icon:'🐟'},
+    {id:'q3',category:'play',title:'운동한판 가고싶쏘',desc:'함께 땀 흘리는 득근 데이트',icon:'💪'},
+    {id:'q4',category:'eat',title:'하얼빈에 가고싶쏘',desc:'고기랑 훠궈 뿌시기',icon:'🍢'}
+  ],
+  menus:{
+    eat:[
+      {id:'e1',title:'과메기 먹고싶쏘',desc:'제철 쫀득한 과메기와 신선한 해초 쌈',icon:'🐟'},
+      {id:'e2',title:'제철 방어회 한상',desc:'기름기 꽉 찬 대방어 + 데낄라 페어링',icon:'🍣'},
+      {id:'e3',title:'갈미조개 샤브샤브',desc:'SP힐러 쏘달 특제 해적 만찬',icon:'🦪'}
+    ],
+    play:[
+      {id:'p1',title:'심청이로 가고싶쏘',desc:'노곤노곤 허심청 사우나 코스',icon:'♨️'},
+      {id:'p2',title:'운동한판 가고싶쏘',desc:'헬스장에서 같이 득근하기',icon:'💪'},
+      {id:'p4',title:'동네 밤산책 & 마사지',desc:'도란도란 걷고 서로 마사지해주기',icon:'🌙'}
+    ],
+    love:[
+      {id:'l1',title:'코스튬 입기',desc:'오늘 밤 특별한 이벤트 의상 요청',icon:'svg:bunny'},
+      {id:'l2',title:'따뜻한 오일 마사지',desc:'전신 릴랙스 아로마 오일 케어',icon:'🕯️'},
+      {id:'l3',title:'눈 가리고 기다리기',desc:'두근두근 시크릿 서프라이즈',icon:'🙈'}
+    ]
+  },
+  orders:[],reviews:[],playLogs:[],loveLogs:[],doneIds:[]
+};
+const BUNNY='<svg class="bunny" viewBox="0 0 64 64" role="img" aria-label="검은 토끼 가면"><path d="M21 32C13 21 12 6 18 3C25 0 29 15 28 30Z" fill="#151515"/><path d="M43 32C51 21 52 6 46 3C39 0 35 15 36 30Z" fill="#151515"/><path d="M21.5 26C17.5 18 17 10 19.5 8C22.5 6.5 24.5 15 24.5 25Z" fill="#f06292"/><path d="M42.5 26C46.5 18 47 10 44.5 8C41.5 6.5 39.5 15 39.5 25Z" fill="#f06292"/><path d="M4 39C4 30 18 28 32 32C46 28 60 30 60 39C60 50 48 54 40 50C36 48 34 45 32 45C30 45 28 48 24 50C16 54 4 50 4 39Z" fill="#151515"/><ellipse cx="20" cy="39" rx="7.5" ry="4.8" fill="#fde7ef" transform="rotate(-8 20 39)"/><ellipse cx="44" cy="39" rx="7.5" ry="4.8" fill="#fde7ef" transform="rotate(8 44 39)"/><path d="M9 35Q15 31 24 32" stroke="#fff" stroke-opacity=".4" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M29.6 41.5h4.8L32 44.6Z" fill="#f06292"/></svg>';
+const ico=v=>v==='svg:bunny'?BUNNY:esc(v);
+const clone=o=>JSON.parse(JSON.stringify(o));
+function load(){
+  const d=clone(DEFAULT_DATA);let s=null;
+  try{s=JSON.parse(store.get(KEY)||'null')}catch(e){}
+  if(!s||typeof s!=='object')return d;
+  const o={...d,...s};
+  o.menus={...d.menus,...(s.menus||{})};
+  for(const k of ['orders','reviews','playLogs','loveLogs','doneIds'])if(!Array.isArray(o[k]))o[k]=[];
+  if(!Array.isArray(o.quickRecommends))o.quickRecommends=d.quickRecommends;
+  if(s.dataVer!==DATA_VER){
+    o.quickRecommends=d.quickRecommends;
+    for(const c of ['eat','play','love'])o.menus[c]=[...d.menus[c],...(((s.menus||{})[c])||[]).filter(m=>m&&m.custom)];
+    o.dataVer=DATA_VER;
+  }
+  if(!/^\d{4}$/.test(o.pin))o.pin='1234';
+  return o;
+}
+let S=load();
+let tab='eat',loveOpen=false,sel=null,share=null,addCat='eat',doneCtx=null,arrived=null,arrivedLink='',deferredInstall=null,star=5;
+
+const today=()=>{const d=new Date();return `${d.getFullYear()}. ${d.getMonth()+1}. ${d.getDate()}.`};
+const IMG={otter:'./img/ssodal',bear:'./img/eddy'};
+const art=id=>`<img src="${IMG[id]}.png" alt="" draggable="false">`;
+const face=id=>`<img src="${IMG[id]}-face.png" alt="" draggable="false">`;
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+function save(){store.set(KEY,JSON.stringify(S));render()}
+
+let tt;
+function toast(m){document.querySelectorAll('.toast').forEach(t=>t.remove());const t=document.createElement('div');t.className='toast';t.setAttribute('role','status');t.textContent=m;document.body.appendChild(t);clearTimeout(tt);tt=setTimeout(()=>t.remove(),2600)}
+function openSheet(id){$('#'+id).hidden=false;document.body.classList.add('lock')}
+function closeSheet(id){$('#'+id).hidden=true;if(!document.querySelector('.sheet:not([hidden])'))document.body.classList.remove('lock')}
+function twoTap(b,fn,label){if(b.dataset.armed){fn();return}const t=b.textContent;b.dataset.armed='1';b.textContent=label||'한 번 더 누르면 삭제';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent=t}},2500)}
+
+/* ---------- 렌더링 ---------- */
+function render(){renderHeader();renderHero();renderQuick();renderMenus();renderOrders();renderLogs();renderInstall();renderNav()}
+function renderHeader(){
+  const e=S.role==='eddy';
+  $('#roleIcon').innerHTML=face(e?'bear':'otter');
+  $('#roleText').textContent=e?'에디 모드':'쏘달 모드';
+  $('#barAv').innerHTML=face(e?'bear':'otter');
+  $('#barG').textContent=e?'에디 선장님, 오늘 뭐 필요하쏘?':'쏘달 셰프님, 에디의 주문을 기다린달!';
+  $('#rEddy').classList.toggle('on',e);$('#rSsodal').classList.toggle('on',!e);
+}
+function renderHero(){
+  const n=S.orders.length,p=S.orders.filter(o=>o.status==='pending').length;
+  if(S.role==='eddy'){
+    $('#hero').innerHTML=`<div class="hero night">
+      <svg class="deco" viewBox="0 0 400 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <g fill="#fff"><circle cx="30" cy="24" r="1.6"/><circle cx="120" cy="16" r="1.2"/><circle cx="190" cy="40" r="1.8"/><circle cx="250" cy="14" r="1.3"/><circle cx="160" cy="70" r="1"/><circle cx="60" cy="60" r="1.1"/><circle cx="380" cy="60" r="1.4"/></g>
+        <path d="M318 22a20 20 0 1 0 22 30a16 16 0 1 1 -22 -30z" fill="#f7e7b0"/>
+        <path d="M0 150Q60 136 120 150T240 150T400 146V180H0Z" fill="#14343f"/>
+      </svg>
+      <div class="hero-tx"><p class="kick">에디 선장님 전용관</p><h2>오늘 소원은<br>무엇이든 배달한달!</h2><button class="pill" data-act="board">진행 중 주문 ${n}건 ›</button></div>
+      <div class="hero-art">${art('bear')}</div></div>`;
+  }else{
+    $('#hero').innerHTML=`<div class="hero sand">
+      <svg class="deco" viewBox="0 0 400 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <circle cx="330" cy="36" r="22" fill="#fff3d0"/>
+        <path d="M0 130Q90 96 190 126T400 112V180H0Z" fill="#efc47e"/>
+        <path d="M0 160Q120 134 240 156T400 150V180H0Z" fill="#e3ae62"/>
+      </svg>
+      <div class="hero-tx"><p class="kick">쏘달 주방 영업중</p><h2>${p?`새 주문 ${p}건<br>접수 기다린달!`:'주문 들어오면<br>바로 접수한달!'}</h2><button class="pill" data-act="board">주문 현황 보기 ›</button></div>
+      <div class="hero-art">${art('otter')}</div></div>`;
+  }
+}
+function renderQuick(){
+  $('#quick').innerHTML=S.quickRecommends.map(q=>`<button class="qt" data-act="order" data-cat="${esc(q.category)}" data-title="${esc(q.title)}"><span class="em">${ico(q.icon)}</span><span><b>${esc(q.title)}</b><small>${esc(q.desc)}</small></span></button>`).join('');
+}
+function renderMenus(){
+  for(const c of ['eat','play','love']){
+    const btn=c==='eat'?'주문하기':c==='play'?'미션 신청':'예약하기';
+    $('#list-'+c).innerHTML=(S.menus[c]||[]).map(m=>`<div class="mc ${c}">
+      <div class="th">${ico(m.icon||CAT[c].icon)}</div>
+      <div class="tx"><h4>${esc(m.title)}</h4><p>${esc(m.desc)}</p><div class="meta">${CAT[c].meta}</div></div>
+      <div class="side"><button class="go" data-act="order" data-cat="${c}" data-title="${esc(m.title)}">${btn}</button>${m.custom?`<button class="del" data-act="delMenu" data-cat="${c}" data-id="${esc(m.id)}">삭제</button>`:''}</div>
+    </div>`).join('')||'<p class="empty">메뉴가 없달. 위에서 추가하쏘!</p>';
+  }
+}
+function renderOrders(){
+  const el=$('#orders');
+  if(!S.orders.length){el.innerHTML=`<div class="emp"><div class="av">${face('otter')}</div><p>현재 진행 중인 주문이 없달!<br>위에서 메뉴를 골라보쏘.</p></div>`;return}
+  const isS=S.role==='ssodal';
+  el.innerHTML=S.orders.map(o=>{
+    if(o.category==='love'&&!loveOpen)return `<div class="sec"><span class="ico">🔒</span><div><b>시크릿 주문 1건</b><p>${o.status==='accepted'?'쏘달 접수완료':'접수 대기중'} · 하고싶쏘 탭에서 확인</p></div><button class="go" data-act="goLove">열기</button></div>`;
+    const acc=o.status==='accepted';
+    const act=acc
+      ?`<button class="main k" data-act="complete" data-id="${esc(o.id)}">${o.category==='play'?'🎉 미션 클리어!':o.category==='love'?'✨ 완료 & 로그 남기기':'✨ 완식! 리뷰 남기기'}</button>`
+      :isS?`<button class="main" data-act="accept" data-id="${esc(o.id)}">🦦 접수하고 답장 보내기</button>`
+          :`<div class="wait">⏳ 쏘달이 접수하면 알려준달</div>`;
+    return `<div class="oc ${acc?'acc':''}">
+      <div class="oc-top"><span class="st">${acc?'✅ 쏘달 접수완료!':'⏳ 주문 대기중'}</span><span class="c">${CAT[o.category].label}</span></div>
+      <div class="oc-mid"><div class="av">${face(acc?'otter':'bear')}</div><div>
+        <h4>${esc(o.title)}</h4>
+        <p class="d">⏰ ${esc(o.time||'언제든 좋소')}</p>
+        ${o.note?`<p class="d">💬 “${esc(o.note)}”</p>`:''}
+      </div></div>
+      <ol class="steps"><li class="on">주문 전송</li><li class="${acc?'on':''}">쏘달 접수</li><li>완료</li></ol>
+      <div class="oc-act">${act}<button class="s2" data-act="resend" data-id="${esc(o.id)}">링크 재전송</button></div>
+      <button class="oc-x" data-act="cancel" data-id="${esc(o.id)}">주문 취소</button>
+    </div>`;
+  }).join('');
+}
+function renderLogs(){
+  $('#log-eat').innerHTML=S.reviews.length?S.reviews.map(r=>`<div class="li"><div><b>${esc(r.title)}</b><p>${esc(r.comment)}</p></div><span class="r">${'★'.repeat(r.rating|0||5)}<br><span style="color:var(--mute);font-weight:400">${esc(r.date||'')}</span></span></div>`).join(''):'<p class="empty">아직 완료된 만찬 리뷰가 없달! 첫 주문을 넣어보쏘.</p>';
+  $('#log-play').innerHTML=S.playLogs.length?S.playLogs.map(p=>`<div class="li"><b>🏅 ${esc(p.title)}</b><span class="r">${esc(p.date)} 클리어</span></div>`).join(''):'<p class="empty">액티비티를 끝내고 [미션 클리어]를 눌러보쏘!</p>';
+  $('#log-love').innerHTML=S.loveLogs.length?S.loveLogs.map(l=>`<div class="li"><span>🔒 ${esc(l.title)}</span><span class="r" style="color:var(--rose)">${esc(l.date)} 완료</span></div>`).join(''):'<p class="empty">기록된 시크릿 로그가 없달.</p>';
+  $('#pinHint').textContent=S.pin==='1234'?'두 사람만의 비밀번호 4자리를 입력하쏘 (처음 비밀번호: 1234 — 들어가서 꼭 바꾸쏘!)':'두 사람만의 비밀번호 4자리를 입력하쏘';
+}
+function renderInstall(){
+  const hide=standalone()||store.get('ssodal_install_hide');
+  $('#installBox').innerHTML=hide?'':`<div class="inst"><p><b>📲 홈 화면에 쏘달 앱 추가</b>앱처럼 아이콘으로 바로 열 수 있달!</p><button class="go" data-act="install">추가하기</button><button class="x" data-act="hideInstall" aria-label="닫기">✕</button></div>`;
+}
+function renderNav(){
+  for(const t of ['eat','play','love']){
+    const b=$('#nav-'+t);b.classList.toggle('on',tab===t);
+    const n=S.orders.filter(o=>o.category===t).length;
+    let bd=b.querySelector('.bd');
+    if(n&&!bd){bd=document.createElement('span');bd.className='bd';b.appendChild(bd)}
+    if(bd){if(n)bd.textContent=n;else bd.remove()}
+  }
+}
+
+/* ---------- 탭 & 잠금 ---------- */
+function switchTab(t){
+  tab=t;
+  document.querySelectorAll('.tab').forEach(s=>s.hidden=s.id!=='tab-'+t);
+  if(t!=='love'){loveOpen=false;$('#pin').value=''}
+  showLove();renderOrders();renderNav();
+  window.scrollTo({top:0});
+}
+function showLove(){$('#loveLock').hidden=loveOpen;$('#loveIn').hidden=!loveOpen}
+function unlock(){
+  const p=$('#pin');
+  if(p.value===S.pin){loveOpen=true;p.value='';showLove();renderOrders()}
+  else{p.value='';const c=$('#loveLock');c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');toast('비밀번호가 틀렸달! 둘만의 암호를 다시 입력하쏘.')}
+}
+function savePin(){
+  const a=$('#pin1').value,b=$('#pin2').value;
+  if(!/^\d{4}$/.test(a)){toast('숫자 4자리로 입력해야 한달!');return}
+  if(a!==b){toast('두 번 입력한 번호가 다르달!');return}
+  S.pin=a;save();closeSheet('pinSheet');toast('비밀번호가 안전하게 변경되었달!');
+}
+
+/* ---------- 주문 흐름 ---------- */
+function openOrder(cat,title){
+  if(!CAT[cat])return;
+  sel={cat,title};
+  $('#oCat').textContent=CAT[cat].label;$('#oCat').className='badge'+(cat==='love'?' lv':'');
+  $('#oTitle').textContent=title;
+  $('#oTime').value='';$('#oNote').value='';
+  $('#oGo').className='btn '+(cat==='love'?'r':'m');
+  openSheet('orderSheet');
+}
+function submitOrder(){
+  if(!sel)return;
+  const o={id:'ord_'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),category:sel.cat,title:sel.title,time:$('#oTime').value.trim(),note:$('#oNote').value.trim(),status:'pending',createdAt:today()};
+  S.orders.unshift(o);save();closeSheet('orderSheet');
+  openShare(o,'new');
+}
+function acceptOrder(id){
+  const o=S.orders.find(x=>x.id===id);if(!o)return;
+  o.status='accepted';save();openShare(o,'accept');
+}
+function openDone(id){
+  const o=S.orders.find(x=>x.id===id);if(!o)return;
+  doneCtx=o;star=5;
+  let body;
+  if(o.category==='eat')body=`<p class="ds" style="text-align:center">“${esc(o.title)}” 맛있게 먹었쏘?</p>
+      <div class="stars" id="stars">${[1,2,3,4,5].map(i=>`<button data-act="star" data-v="${i}" class="on" aria-label="별 ${i}개">★</button>`).join('')}</div>
+      <label class="fl" for="dCmt">한 줄 리뷰</label><input class="in" id="dCmt" maxlength="120" placeholder="최고의 해적 만찬이었달!">`;
+  else if(o.category==='play')body=`<p class="ds" style="text-align:center">🎉 “${esc(o.title)}” 미션 클리어 도장 쾅! 기록에 쌓아둘까?</p>`;
+  else body=`<p class="ds" style="text-align:center">🕯️ “${esc(o.title)}”, 시크릿 로그에 날짜만 조용히 남긴달. 리뷰는 없쏘.</p>`;
+  $('#doneBody').innerHTML=`<div style="display:flex;justify-content:center;align-items:flex-end;gap:0"><div style="width:76px;height:91px">${art('otter')}</div><div style="width:76px;height:91px">${art('bear')}</div></div>
+    <h3 style="text-align:center;margin-top:6px">${o.category==='eat'?'완식 리뷰 남기기':o.category==='play'?'미션 클리어!':'시크릿 완료'}</h3>${body}
+    <div class="row"><button class="btn g" data-act="close" data-target="doneSheet">아직이쏘</button><button class="btn ${o.category==='love'?'r':'k'}" data-act="confirmDone">완료 기록하기</button></div>`;
+  openSheet('doneSheet');
+}
+function setStar(v){star=v;document.querySelectorAll('#stars button').forEach((b,i)=>b.classList.toggle('on',i<v))}
+function applyDone(o){
+  if(S.doneIds.includes(o.id))return;
+  S.doneIds.unshift(o.id);S.doneIds=S.doneIds.slice(0,400);
+  const date=o.doneDate||today();
+  if(o.category==='eat')S.reviews.unshift({id:o.id,title:o.title,rating:o.review?.rating||5,comment:o.review?.comment||'완식!',date});
+  else if(o.category==='play')S.playLogs.unshift({id:o.id,title:o.title,date});
+  else S.loveLogs.unshift({id:o.id,title:o.title,date});
+}
+function confirmDone(){
+  const o=doneCtx;if(!o)return;
+  o.status='completed';o.doneDate=today();
+  if(o.category==='eat')o.review={rating:star,comment:($('#dCmt').value.trim()||'최고의 해적 만찬이었달!')};
+  applyDone(o);S.orders=S.orders.filter(x=>x.id!==o.id);save();closeSheet('doneSheet');
+  toast(o.category==='eat'?'리뷰가 저장됐달! 🦞':o.category==='play'?'🎉 미션 클리어! 기록이 쌓였달!':'💘 시크릿 로그에 조용히 기록되었달.');
+  openShare(o,'done');
+}
+
+/* ---------- 서버 없는 링크 동기화 ---------- */
+const enc=o=>btoa(unescape(encodeURIComponent(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+function dec(s){s=s.trim().replace(/ /g,'+').replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';return JSON.parse(decodeURIComponent(escape(atob(s))))}
+function payload(o){const p={id:o.id,category:o.category,title:o.title,time:o.time,note:o.note,status:o.status,createdAt:o.createdAt};if(o.review)p.review=o.review;if(o.doneDate)p.doneDate=o.doneDate;return p}
+function linkFor(o){return location.href.split('#')[0].split('?')[0]+'#o='+enc(payload(o))}
+function shareText(o,url){
+  const head=o.status==='pending'?'🐻‍❄️ 에디의 주문서가 도착했달!':o.status==='accepted'?'🦦 쏘달이 주문을 접수했달!':'🎉 완료 기록이 도착했달!';
+  const what=o.category==='love'?'🔒 시크릿 주문':`「${o.title}」`;
+  return `[뭐하고 싶쏘?] ${head}\n${what}\n${url}`;
+}
+function openShare(o,mode){
+  share={o,url:linkFor(o)};
+  const T={new:['에디의 주문서가 생성되었달!','서버를 거치지 않는 비밀 주문 링크야. 카톡으로 보내면 받은 사람이 눌러서 바로 등록한달.'],
+    accept:['쏘달 접수완료! 답장 보내쏘','이 링크를 받으면 에디 앱에도 “접수완료”로 바뀐달.'],
+    done:['완료 소식도 보내줄까?','보내면 상대 앱의 리뷰·기록에도 똑같이 남는달. 안 보내도 내 앱엔 이미 저장됐쏘.'],
+    resend:['비밀 주문 링크 다시 보내기','상대 앱에 안 보이면 이 링크를 다시 보내쏘.']}[mode];
+  $('#shArt').innerHTML=art(o.status==='pending'?'bear':'otter');
+  $('#shTitle').textContent=T[0];$('#shDesc').textContent=T[1];
+  $('#shBox').textContent=shareText(o,share.url);
+  openSheet('shareSheet');
+}
+function copyText(t){
+  const fallback=()=>{const a=document.createElement('textarea');a.value=t;a.setAttribute('readonly','');a.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(a);a.select();a.setSelectionRange(0,t.length);let ok=false;try{ok=document.execCommand('copy')}catch(e){}a.remove();if(!ok)throw new Error('copy')};
+  if(navigator.clipboard&&window.isSecureContext)return navigator.clipboard.writeText(t).catch(fallback);
+  return new Promise(r=>{fallback();r()});
+}
+function copyLink(){
+  if(!share)return;
+  copyText(shareText(share.o,share.url)).then(()=>toast('복사했달! 카톡창에 붙여넣어 보내쏘 🦦')).catch(()=>{
+    const r=document.createRange();r.selectNodeContents($('#shBox'));const s=getSelection();s.removeAllRanges();s.addRange(r);
+    toast('위 상자를 길게 눌러 복사해주쏘!');
+  });
+}
+function doShare(){
+  if(!share)return;
+  const text=shareText(share.o,share.url);
+  if(navigator.share){navigator.share({text}).catch(e=>{if(e&&e.name==='AbortError')return;copyLink()})}
+  else copyLink();
+}
+function extractCode(t){
+  t=(t||'').trim();
+  let m=t.match(/[#?&](?:o|order)=([A-Za-z0-9_\-+\/=%]+)/);
+  if(m){try{return decodeURIComponent(m[1])}catch(e){return m[1]}}
+  m=t.match(/[A-Za-z0-9_\-+\/=]{24,}/g);
+  return m?m.sort((a,b)=>b.length-a.length)[0]:null;
+}
+function clean(o){
+  if(!o||typeof o!=='object')return null;
+  if(!CAT[o.category]||typeof o.id!=='string'||!o.title)return null;
+  const s=(v,n)=>String(v??'').slice(0,n);
+  const r={id:s(o.id,40),category:o.category,title:s(o.title,60),time:s(o.time,60),note:s(o.note,200),status:['pending','accepted','completed'].includes(o.status)?o.status:'pending',createdAt:s(o.createdAt,20)};
+  if(o.review&&typeof o.review==='object')r.review={rating:Math.min(5,Math.max(1,parseInt(o.review.rating)||5)),comment:s(o.review.comment,140)};
+  if(o.doneDate)r.doneDate=s(o.doneDate,20);
+  return r;
+}
+function importOrder(raw,fromUrl){
+  const o=clean(raw);
+  if(!o){toast('올바른 주문 링크가 아니달! 다시 확인해주쏘.');return}
+  if(o.status==='completed'){
+    applyDone(o);S.orders=S.orders.filter(x=>x.id!==o.id);save();showArrival(o,fromUrl);return;
+  }
+  if(S.doneIds.includes(o.id)){toast('이미 완료된 주문이달! 기록에서 확인하쏘.');return}
+  const i=S.orders.findIndex(x=>x.id===o.id),rank={pending:0,accepted:1};
+  if(i>-1){if(rank[o.status]>=rank[S.orders[i].status])S.orders[i]={...S.orders[i],...o}}
+  else S.orders.unshift(o);
+  save();showArrival(S.orders.find(x=>x.id===o.id)||o,fromUrl);
+}
+function showArrival(o,fromUrl){
+  arrived=o;
+  const secret=o.category==='love'&&!loveOpen;
+  const head=o.status==='pending'?'📩 새 주문서가 도착했달!':o.status==='accepted'?'✅ 쏘달이 접수했달!':'🎉 완료 기록이 도착했달!';
+  const canAccept=o.status==='pending'&&S.role==='ssodal';
+  const appNote=fromUrl&&!standalone()?`<div class="note" style="text-align:left">📱 <b>홈 화면 앱을 쓰고 있다면</b> 앱은 저장 공간이 따로라서 이 주문이 앱에는 안 보일 수 있달. 아래 버튼으로 복사한 뒤 앱의 [주문코드 입력]에 붙여넣으쏘.</div><button class="btn g" style="min-height:44px;font-size:15px;margin-top:8px" data-act="arrCopy">📋 주문 링크 복사</button>`:'';
+  $('#arrBody').innerHTML=`<div style="width:96px;height:115px;margin:0 auto 4px">${art(o.status==='pending'?'bear':'otter')}</div>
+    <h3>${head}</h3>
+    <div style="margin:12px 0 0;background:#f6f8f9;border-radius:16px;padding:14px;text-align:left">
+      <span class="badge ${o.category==='love'?'lv':''}">${CAT[o.category].label}</span>
+      <h4 style="margin:6px 0 2px;font-size:20px">${secret?'🔒 시크릿 주문':esc(o.title)}</h4>
+      ${secret?'<p class="d" style="margin:0;font-size:13px;color:var(--sub)">하고싶쏘 탭에서 비밀번호를 풀면 내용이 보인달</p>':`<p style="margin:0;font-size:13px;color:var(--sub)">⏰ ${esc(o.time||'언제든 좋소')}</p>${o.note?`<p style="margin:0;font-size:13px;color:var(--sub)">💬 “${esc(o.note)}”</p>`:''}${o.review?`<p style="margin:0;font-size:13px;color:var(--sub)">${'★'.repeat(o.review.rating)} ${esc(o.review.comment)}</p>`:''}`}
+    </div>
+    ${appNote}
+    <div class="stack">${canAccept?'<button class="btn m" data-act="arrAccept">🦦 지금 접수하고 답장 보내기</button>':''}<button class="btn ${canAccept?'g':'m'}" data-act="close" data-target="arrivalSheet">${canAccept?'나중에 할게':'확인했달!'}</button></div>`;
+  if(!canAccept&&o.status==='pending'&&S.role==='eddy')toast('쏘달(접수자) 모드에서 접수할 수 있달. 오른쪽 위에서 역할을 바꾸쏘.');
+  openSheet('arrivalSheet');
+}
+function importManual(){
+  const code=extractCode($('#rcv').value);
+  if(!code){toast('주문 링크를 찾지 못했달! 다시 붙여넣어 주쏘.');return}
+  let o;try{o=dec(code)}catch(e){toast('올바른 주문 링크가 아니달! 다시 확인해주쏘.');return}
+  $('#rcv').value='';closeSheet('receiveSheet');importOrder(o,false);
+}
+function pasteClip(){
+  if(!navigator.clipboard||!navigator.clipboard.readText){$('#rcv').focus();toast('입력칸을 길게 눌러 붙여넣어 주쏘');return}
+  navigator.clipboard.readText().then(t=>{$('#rcv').value=t;if(t)importManual()}).catch(()=>{$('#rcv').focus();toast('입력칸을 길게 눌러 붙여넣어 주쏘')});
+}
+
+/* ---------- 메뉴 추가/삭제 ---------- */
+const EMO=[
+ ['🍚 식사','🍚 🍙 🍘 🍛 🍜 🍝 🍲 🥘 🫕 🍳 🥗 🥙 🌮 🌯 🫔 🥪 🍔 🍟 🍕 🌭 🥟 🍱 🍣 🍤 🍥 🍢 🍡 🥠 🥡 🥣 🧆 🥚 🍞 🥐 🥖 🫓 🥨 🥯 🥞 🧇 🧀 🍿 🥫'],
+ ['🥩 고기·해산물','🍖 🍗 🥩 🥓 🌭 🍢 🦐 🦞 🦀 🦑 🐙 🦪 🐟 🐠 🐡 🦈 🐚 🐳 🍤 🍣 🍥 🫕 🍲'],
+ ['🍓 과일·채소','🍎 🍏 🍐 🍊 🍋 🍌 🍉 🍇 🍓 🫐 🍈 🍒 🍑 🥭 🍍 🥥 🥝 🍅 🍆 🥑 🥦 🥬 🥒 🌶️ 🫑 🌽 🥕 🫒 🧄 🧅 🥔 🍠 🍄 🥜 🌰 🫘 🫚 🫛'],
+ ['🍰 디저트','🍦 🍧 🍨 🍩 🍪 🎂 🍰 🧁 🥧 🍫 🍬 🍭 🍮 🍯 🥮 🍡 🧈 🥞 🧇 🍿 🥐'],
+ ['🍺 음료·술','☕ 🍵 🫖 🧋 🥤 🧃 🥛 🍼 🍶 🍺 🍻 🥂 🍷 🥃 🍸 🍹 🍾 🧉 🧊 🫗'],
+ ['🎳 놀이·운동','⚽ 🏀 🏈 ⚾ 🎾 🏐 🏓 🏸 🥊 🥋 🎳 ⛳ 🏊 🚴 🧗 🏋️ 🤸 🧘 🏃 🚶 ⛷️ 🏂 ⛸️ 🛼 🛹 🎣 🎯 🎮 🕹️ 🎲 🧩 🃏 🀄 🎰 🎤 🎧 🎸 🎹 🥁 🎻 🎬 🎥 🎨 🖌️ 🧶 🪴 📚 📖 🛍️ 💆 💇 💅 ♨️ 🎡 🎢 🎠 🎪 🎟️ 🎫 🏆'],
+ ['✈️ 여행·장소','✈️ 🚗 🚕 🚙 🚌 🚆 🚄 🚇 🚢 ⛴️ ⛵ 🚤 🚲 🛵 🏍️ 🚁 🏖️ 🏝️ 🏕️ ⛺ 🏔️ ⛰️ 🗻 🌋 🏞️ 🌅 🌄 🌃 🌉 🌆 🏙️ 🎑 🏯 🏰 🗼 🗽 ⛩️ 🕌 🏛️ ⛲ 🏨 🏠 🏡 🛏️ 🛁 🧳 🗺️ 🧭 📸 🎒 🎌'],
+ ['🌸 날씨·자연','☀️ 🌤️ ⛅ 🌧️ ⛈️ 🌙 🌛 ⭐ 🌟 ✨ 💫 🌈 ☁️ ❄️ ☃️ ⛄ 🌊 🔥 💧 🌸 💮 🌷 🌹 🌻 🌺 🌼 🍀 ☘️ 🌿 🌱 🌲 🌳 🌴 🌵 🎄 🍁 🍂 🍃 🌾'],
+ ['💘 사랑·시크릿','svg:bunny ❤️ 🧡 💛 💚 💙 💜 🖤 🤍 🤎 💕 💞 💓 💗 💖 💘 💝 💟 ❣️ 💌 💋 💍 💐 🌹 🥰 😘 😍 😚 😙 😻 😏 😈 🫦 👄 👅 🔥 🕯️ 🛁 🛀 🛏️ 🍾 🥂 🍷 🎁 🎀 🙈 🫣 🤫 🔒 🔐 🗝️ 👙 👠 👗 🩱 🩲 🧦 🎭 🐰 🐇 ⛓️ 🪢 🍑 🍒 🍆 🍌 💦 🌙 💄 💅 🧴 🫶 🤗 💑 💏 👩‍❤️‍👨'],
+ ['🦦 동물·기타','🦦 🐻‍❄️ 🐻 🐼 🐨 🐰 🐱 🐶 🦊 🐹 🐧 🐳 🐬 🦭 🐢 🐥 🦄 🐝 🦋 🐾 🏴‍☠️ ⚓ 🗡️ 🦜 💰 💎 👑 🎉 🎊 🎈 🏅 🥇 🎖️ 💯 ✅ ⭕ ❗ ❓ 💤 💪 🙏 👍 👏 🙌 ✌️ 🤞 🫡 😋 🤤 😴 🥳 😎 🤓 🥺 😭 😤 🤯 💩 🍀 🎵 🎶 📌 📍 ⏰ 💡 📝 🧸 🪄 🧿']
+].map(([k,v])=>[k,v.split(' ').filter(Boolean)]);
+let pickIcon='',eTab=0;
+function renderPicker(){
+  $('#eTabs').innerHTML=EMO.map(([k],i)=>`<button data-act="etab" data-k="${i}" class="${i===eTab?'on':''}">${k}</button>`).join('');
+  $('#eGrid').innerHTML=EMO[eTab][1].map(v=>`<button data-act="pickEmoji" data-v="${esc(v)}" class="${v===pickIcon?'on':''}" aria-label="${v==='svg:bunny'?'검은 토끼 가면':esc(v)}">${ico(v)}</button>`).join('');
+  $('#mIconPv').innerHTML=ico(pickIcon||CAT[addCat].icon);
+}
+function openAdd(c){
+  addCat=c;
+  $('#addTitle').textContent=c==='eat'?'🦞 새 해적 만찬 제안하기':c==='play'?'♨️ 새 액티비티 추가':'💘 시크릿 메뉴 직접 추가';
+  $('#mName').value='';$('#mDesc').value='';$('#mIcon').value='';
+  pickIcon='';eTab=c==='eat'?0:c==='play'?5:8;renderPicker();
+  openSheet('addSheet');
+  $('#eTabs .on').scrollIntoView({block:'nearest',inline:'center'});
+}
+function saveMenu(){
+  const title=$('#mName').value.trim();
+  if(!title){toast('메뉴 이름을 입력해주쏘!');return}
+  S.menus[addCat].push({id:'custom_'+Date.now(),title,desc:$('#mDesc').value.trim()||'에디와 쏘달의 커스텀 메뉴',icon:pickIcon||CAT[addCat].icon,custom:true});
+  save();closeSheet('addSheet');toast('메뉴판에 올렸달!');
+}
+
+/* ---------- 설치 ---------- */
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e;renderInstall()});
+addEventListener('appinstalled',()=>{deferredInstall=null;toast('쏘달 앱이 홈 화면에 설치됐달!');renderInstall()});
+function install(){
+  if(deferredInstall){deferredInstall.prompt();deferredInstall.userChoice.finally(()=>{deferredInstall=null;renderInstall()})}
+  else openSheet('installSheet');
+}
+
+/* ---------- 이벤트 ---------- */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');
+  if(!b){if(e.target.classList.contains('sheet')&&!e.target.dataset.lock)closeSheet(e.target.id);return}
+  const d=b.dataset;
+  switch(d.act){
+    case 'order':openOrder(d.cat,d.title);break;
+    case 'tab':switchTab(d.tab);break;
+    case 'close':closeSheet(d.target);break;
+    case 'role':openSheet('roleSheet');break;
+    case 'setRole':S.role=d.role;save();closeSheet('roleSheet');toast(d.role==='eddy'?'🐻‍❄️ 에디(주문자) 모드로 바꿨달':'🦦 쏘달(접수자) 모드로 바꿨달');break;
+    case 'receive':openSheet('receiveSheet');break;
+    case 'submitOrder':submitOrder();break;
+    case 'accept':acceptOrder(d.id);break;
+    case 'complete':openDone(d.id);break;
+    case 'star':setStar(+d.v);break;
+    case 'confirmDone':confirmDone();break;
+    case 'resend':{const o=S.orders.find(x=>x.id===d.id);if(o)openShare(o,'resend');break}
+    case 'cancel':twoTap(b,()=>{S.orders=S.orders.filter(x=>x.id!==d.id);save();toast('주문을 취소했달')},'한 번 더 누르면 취소돼요');break;
+    case 'share':doShare();break;
+    case 'copy':copyLink();break;
+    case 'paste':pasteClip();break;
+    case 'import':importManual();break;
+    case 'add':openAdd(d.cat);break;
+    case 'saveMenu':saveMenu();break;
+    case 'etab':eTab=+d.k;renderPicker();$('#eGrid').scrollTop=0;break;
+    case 'pickEmoji':pickIcon=d.v;$('#mIcon').value=d.v==='svg:bunny'?'':d.v;renderPicker();break;
+    case 'delMenu':twoTap(b,()=>{S.menus[d.cat]=S.menus[d.cat].filter(m=>m.id!==d.id);save()},'정말?');break;
+    case 'unlock':unlock();break;
+    case 'lock':loveOpen=false;showLove();renderOrders();break;
+    case 'pin':$('#pin1').value='';$('#pin2').value='';openSheet('pinSheet');break;
+    case 'savePin':savePin();break;
+    case 'board':$('#board').scrollIntoView({behavior:'smooth',block:'start'});break;
+    case 'goLove':switchTab('love');break;
+    case 'welcome':store.set('ssodal_welcomed','true');closeSheet('welcome');break;
+    case 'time':$('#oTime').value=d.v;break;
+    case 'arrAccept':if(arrived){closeSheet('arrivalSheet');acceptOrder(arrived.id)}break;
+    case 'arrCopy':copyText(arrivedLink).then(()=>toast('복사했달! 앱의 [주문코드 입력]에 붙여넣으쏘')).catch(()=>toast('주소창의 링크를 길게 눌러 복사해주쏘'));break;
+    case 'install':install();break;
+    case 'hideInstall':store.set('ssodal_install_hide','1');renderInstall();break;
+  }
+});
+$('#pin').addEventListener('input',e=>{e.target.value=e.target.value.replace(/\D/g,'');if(e.target.value.length===4)unlock()});
+$('#mIcon').addEventListener('input',e=>{pickIcon=e.target.value.trim();renderPicker()});
+$('#pin').addEventListener('keydown',e=>{if(e.key==='Enter')unlock()});
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Escape')return;
+  const open=[...document.querySelectorAll('.sheet:not([hidden])')].filter(s=>!s.dataset.lock).pop();
+  if(open)closeSheet(open.id);
+});
+
+/* ---------- 시작 ---------- */
+arrivedLink=location.href;
+const wantReceive=/[?&]action=receive/.test(location.search);
+let incoming=null;
+const hm=(location.hash+'&'+location.search).match(/[#?&](?:o|order)=([^&#]+)/);
+if(hm){
+  try{incoming=dec(decodeURIComponent(hm[1]))}catch(e){toast('주문 링크가 손상됐달! 다시 받아주쏘.')}
+}
+if(hm||wantReceive){try{history.replaceState(null,'',location.pathname)}catch(e){}}
+render();showLove();
+if(!store.get('ssodal_welcomed'))openSheet('welcome');
+if(incoming)importOrder(incoming,true);
+if(wantReceive)openSheet('receiveSheet');
+addEventListener('hashchange',()=>{
+  const m=location.hash.match(/#(?:o|order)=([^&#]+)/);if(!m)return;
+  arrivedLink=location.href;
+  try{importOrder(dec(decodeURIComponent(m[1])),true)}catch(e){toast('주문 링크가 손상됐달! 다시 받아주쏘.')}
+  try{history.replaceState(null,'',location.pathname)}catch(e){}
+});
+
+if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window){
+  try{navigator.serviceWorker.register('./sw.js').catch(()=>{})}catch(e){}
+}
+}
+</script>
+</body>
+</html>

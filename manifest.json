@@ -1,0 +1,75 @@
+{
+  "id": "./",
+  "name": "뭐하고 싶쏘?",
+  "short_name": "뭐하고싶쏘",
+  "description": "에디와 쏘달 둘만의 애정 시그널 앱 — 보내고, 접수하고, 기록하쏘!",
+  "lang": "ko",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#2AC1BC",
+  "theme_color": "#2AC1BC",
+  "categories": [
+    "lifestyle",
+    "food"
+  ],
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "시그널 코드 입력",
+      "short_name": "코드 입력",
+      "description": "카톡으로 받은 비밀 링크 붙여넣기",
+      "url": "./?action=receive",
+      "icons": [
+        {
+          "src": "icons/icon-192.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "screenshots/home.png",
+      "sizes": "780x1688",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "에디 모드 홈"
+    },
+    {
+      "src": "screenshots/ssodal.png",
+      "sizes": "780x1688",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "쏘달 모드 주문 접수"
+    }
+  ]
+}
