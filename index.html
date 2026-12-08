@@ -878,7 +878,7 @@ function renderHeaderSub(){
     :live==='on'?'🟢 실시간 연결됨 · 내용은 암호화 전송':live==='wait'?'🟡 실시간 연결하는 중…':'⚪ 실시간 연결 끊김 · 탭해서 확인';
 }
 function renderLinkBox(){
-  $('#linkBox').innerHTML=S.couple?'':`<div class="lk"><p><b>💞 ${WHO[other(S.role)].name}와 실시간 연결하기</b>카톡 링크 없이 바로 주고받고 알림도 받쏘!</p><button class="go" data-act="connect">연결하기</button></div>`;
+  $('#linkBox').innerHTML=S.couple?`<div class="lk" style="background:#f2fbfa;border-color:#bfe9e6"><p><b>💞 ${WHO[other(S.role)].name}와 실시간 연결됨</b>알림 테스트·설정은 여기서</p><button class="go" style="background:var(--mint)" data-act="connect">알림 설정</button></div>`:`<div class="lk"><p><b>💞 ${WHO[other(S.role)].name}와 실시간 연결하기</b>카톡 링크 없이 바로 주고받고 알림도 받쏘!</p><button class="go" data-act="connect">연결하기</button></div>`;
 }
 function setLive(v){live=v;renderHeaderSub();if(!$('#connectSheet').hidden)renderConn()}
 async function startLive(){
@@ -951,12 +951,13 @@ async function renderConn(){
   $('#connBody').innerHTML=`<h3>💞 실시간 연결</h3>
     <p class="ds" style="margin-bottom:6px">${st} · 이 폰: ${WHO[me].em} ${WHO[me].name}</p>
     <div class="codebox">${fmtCode(S.couple)}</div>
-    <button class="btn m" data-act="shareCode">💬 ${WHO[ot].name}에게 코드 보내기</button>
+    <button class="btn k" data-act="testPush">🔔 테스트 알림 보내기</button>
+    <button class="btn m" style="margin-top:8px" data-act="shareCode">💬 ${WHO[ot].name}에게 코드 보내기</button>
     <div class="step"><b>🔔 앱이 꺼져 있어도 알림 받기 (한 번만)</b><ol>
       <li>ntfy 앱 설치<a class="btn g" href="https://play.google.com/store/apps/details?id=io.heckel.ntfy" target="_blank" rel="noopener">Play 스토어에서 ntfy 설치</a></li>
       <li>내 알림 구독<a class="btn r" href="${/android/i.test(navigator.userAgent)?`intent://${host}/${topic}#Intent;scheme=ntfy;package=io.heckel.ntfy;S.browser_fallback_url=${encodeURIComponent('https://play.google.com/store/apps/details?id=io.heckel.ntfy')};end`:`ntfy://${host}/${topic}`}">ntfy에서 구독하기</a></li>
       <li>버튼이 안 되면 직접 구독: 이 폰의 주제 이름 복사 → ntfy 앱 오른쪽 아래 ＋ → ‘주제 이름’ 칸에 붙여넣기 → 구독<div class="code" style="margin-top:6px">${topic}</div><button class="btn g" style="min-height:40px;font-size:14px;margin-top:6px" data-act="copyTopic">이 폰의 주제 이름 복사</button></li>
-    </ol><button class="btn k" style="margin-top:12px;min-height:46px;font-size:16px" data-act="testPush">🔔 테스트 알림 보내기</button></div>
+    </ol></div>
     <button class="oc-x" style="margin-top:12px" data-act="unlink">연결 끊기</button>${closeBtn}`;
 }
 
