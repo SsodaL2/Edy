@@ -862,7 +862,7 @@ async function pushOrder(o,kind){
   const msg={new:`${WHO[me].em} ${WHO[me].subj} 주문을 보냈달! ${what}`,resend:`${WHO[me].em} ${WHO[me].subj} 주문을 다시 보냈달! ${what}`,
     accept:`${WHO[me].em} ${WHO[me].subj} 주문을 접수했달! ${what}`,done:`🎉 ${WHO[me].subj} 완료 기록을 남겼달! ${what}`,
     cancel:`🙅 ${WHO[me].subj} 주문을 취소했달. ${what}`}[kind];
-  await publish(other(me),{message:msg,priority:kind==='cancel'?3:4,click:APP_URL+'#e='+(await seal(o))});
+  await publish(other(me),{message:msg,priority:3,click:APP_URL+'#e='+(await seal(o))});
 }
 async function send(o,kind){
   if(!S.couple){openShare(o,kind,'unlinked');return}
@@ -932,7 +932,7 @@ function shareCouple(){
   else copyText(text).then(()=>toast('복사했달! 카톡에 붙여넣어 보내쏘')).catch(()=>toast('코드를 길게 눌러 복사해주쏘'));
 }
 async function testPush(){
-  try{await publish(S.role,{message:'🔔 알림 테스트 성공이달! 상대가 주문하면 이렇게 온달.',priority:4});toast('테스트 알림을 보냈달! 몇 초 안에 와야 해.')}
+  try{await publish(S.role,{message:'🔔 알림 테스트 성공이달! 상대가 주문하면 이렇게 온달.',priority:3});toast('테스트 알림을 보냈달! 몇 초 안에 와야 해.')}
   catch(e){toast('보내지 못했달. 인터넷 연결을 확인하쏘.')}
 }
 async function renderConn(){
