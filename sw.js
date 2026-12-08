@@ -1,5 +1,5 @@
 /* 뭐하고 싶쏘? — 오프라인 캐시용 서비스워커 */
-const VERSION = 'ssodal-v6';
+const VERSION = 'ssodal-v7';
 const SHELL = [
   './',
   './index.html',

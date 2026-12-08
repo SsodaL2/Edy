@@ -87,7 +87,7 @@ img{max-width:100%;height:auto;-webkit-user-drag:none;user-select:none}
     <div class="av" id="barAv"></div>
     <div class="t">
       <p class="g jua" id="barG">에디 선장님, 오늘 뭐 필요하쏘?</p>
-      <p class="s">SP힐러 쏘달 대기중 · 로컬 비밀보장 100%</p>
+      <p class="s" id="barS" data-act="connect">SP힐러 쏘달 대기중 · 로컬 비밀보장 100%</p>
     </div>
     <button class="btn-k" data-act="receive">주문코드 입력</button>
   </div>
@@ -115,6 +115,7 @@ img{max-width:100%;height:auto;-webkit-user-drag:none;user-select:none}
 .hero-art img{width:100%;filter:drop-shadow(0 4px 8px rgba(0,0,0,.18))}
 </style>
 <div id="installBox"></div>
+<div id="linkBox"></div>
 <section id="hero"></section>
 
 <style>
@@ -306,6 +307,16 @@ textarea.in{resize:none;font-size:14px}
 .egrid button{height:44px;font-size:26px;border-radius:10px;display:grid;place-items:center}
 .egrid button.on{background:var(--mint-50);box-shadow:inset 0 0 0 2px var(--mint)}
 .egrid .bunny{width:34px;height:34px}
+.lk{display:flex;align-items:center;gap:10px;background:#fff6f8;border:1.5px solid #ffc6d3;border-radius:16px;padding:10px 10px 10px 14px;margin-top:10px}
+.lk p{flex:1;margin:0;font-size:13px;color:var(--sub)}
+.lk b{display:block;color:var(--ink);font-size:15px;font-family:'Jua',sans-serif;font-weight:400}
+.lk .go{background:var(--rose)}
+.codebox{font:700 24px/1.2 ui-monospace,Menlo,monospace;letter-spacing:.08em;text-align:center;background:var(--mint-50);color:var(--mint-d);border-radius:14px;padding:14px 8px;margin:6px 0 8px;user-select:all;-webkit-user-select:all}
+.step{background:#f6f8f9;border-radius:16px;padding:14px;margin-top:10px}
+.step>b{display:block;font-family:'Jua',sans-serif;font-weight:400;font-size:16px;margin-bottom:8px}
+.step ol{margin:0;padding-left:20px;display:grid;gap:12px;font-size:14px}
+.step a.btn{text-decoration:none;margin-top:6px;font-size:16px;min-height:46px}
+#barS{cursor:pointer}
 .toast{position:fixed;left:50%;bottom:calc(96px + var(--sb));transform:translateX(-50%);background:rgba(28,35,40,.95);color:#fff;padding:12px 18px;border-radius:14px;font-size:14px;z-index:90;width:max-content;max-width:88vw;text-align:center;animation:pop .2s ease-out}
 </style>
 
@@ -396,7 +407,8 @@ textarea.in{resize:none;font-size:14px}
       <button data-act="setRole" data-role="eddy" id="rEddy"><img src="./img/eddy.png" alt=""><b>에디</b><small>백곰 선장</small></button>
       <button data-act="setRole" data-role="ssodal" id="rSsodal"><img src="./img/ssodal.png" alt=""><b>쏘달</b><small>해적 SP힐러</small></button>
     </div>
-    <button class="btn g" style="min-height:44px;font-size:15px;margin-top:12px" data-act="close" data-target="roleSheet">닫기</button>
+    <button class="btn r" style="min-height:46px;font-size:16px;margin-top:12px" data-act="connect">💞 실시간 연결 설정</button>
+    <button class="btn g" style="min-height:44px;font-size:15px;margin-top:8px" data-act="close" data-target="roleSheet">닫기</button>
   </div>
 </div>
 
@@ -409,6 +421,11 @@ textarea.in{resize:none;font-size:14px}
     <input class="in" id="pin2" type="password" inputmode="numeric" maxlength="4" placeholder="한 번 더" style="margin-top:8px">
     <div class="row"><button class="btn g" data-act="close" data-target="pinSheet">취소</button><button class="btn r" data-act="savePin">변경하기</button></div>
   </div>
+</div>
+
+<!-- 실시간 연결 -->
+<div class="sheet center" id="connectSheet" hidden>
+  <div class="sc" id="connBody"></div>
 </div>
 
 <!-- 설치 안내 -->
@@ -460,7 +477,8 @@ const DEFAULT_DATA={
       {id:'l3',title:'눈 가리고 기다리기',desc:'두근두근 시크릿 서프라이즈',icon:'🙈'}
     ]
   },
-  orders:[],reviews:[],playLogs:[],loveLogs:[],doneIds:[]
+  orders:[],reviews:[],playLogs:[],loveLogs:[],doneIds:[],
+  couple:'',seen:[],lastMsg:''
 };
 const BUNNY='<svg class="bunny" viewBox="0 0 64 64" role="img" aria-label="검은 토끼 가면"><path d="M21 32C13 21 12 6 18 3C25 0 29 15 28 30Z" fill="#151515"/><path d="M43 32C51 21 52 6 46 3C39 0 35 15 36 30Z" fill="#151515"/><path d="M21.5 26C17.5 18 17 10 19.5 8C22.5 6.5 24.5 15 24.5 25Z" fill="#f06292"/><path d="M42.5 26C46.5 18 47 10 44.5 8C41.5 6.5 39.5 15 39.5 25Z" fill="#f06292"/><path d="M4 39C4 30 18 28 32 32C46 28 60 30 60 39C60 50 48 54 40 50C36 48 34 45 32 45C30 45 28 48 24 50C16 54 4 50 4 39Z" fill="#151515"/><ellipse cx="20" cy="39" rx="7.5" ry="4.8" fill="#fde7ef" transform="rotate(-8 20 39)"/><ellipse cx="44" cy="39" rx="7.5" ry="4.8" fill="#fde7ef" transform="rotate(8 44 39)"/><path d="M9 35Q15 31 24 32" stroke="#fff" stroke-opacity=".4" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M29.6 41.5h4.8L32 44.6Z" fill="#f06292"/></svg>';
 const ico=v=>v==='svg:bunny'?BUNNY:esc(v);
@@ -471,7 +489,7 @@ function load(){
   if(!s||typeof s!=='object')return d;
   const o={...d,...s};
   o.menus={...d.menus,...(s.menus||{})};
-  for(const k of ['orders','reviews','playLogs','loveLogs','doneIds'])if(!Array.isArray(o[k]))o[k]=[];
+  for(const k of ['orders','reviews','playLogs','loveLogs','doneIds','seen'])if(!Array.isArray(o[k]))o[k]=[];
   o.orders.forEach(x=>{if(x&&x.from!=='ssodal')x.from='eddy'});
   if(!Array.isArray(o.quickRecommends))o.quickRecommends=d.quickRecommends;
   if(s.dataVer!==DATA_VER){
@@ -503,7 +521,7 @@ function closeSheet(id){$('#'+id).hidden=true;if(!document.querySelector('.sheet
 function twoTap(b,fn,label){if(b.dataset.armed){fn();return}const t=b.textContent;b.dataset.armed='1';b.textContent=label||'한 번 더 누르면 삭제';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent=t}},2500)}
 
 /* ---------- 렌더링 ---------- */
-function render(){renderHeader();renderHero();renderQuick();renderMenus();renderOrders();renderLogs();renderInstall();renderNav()}
+function render(){renderHeader();renderHero();renderQuick();renderMenus();renderOrders();renderLogs();renderInstall();renderNav();renderLinkBox();renderHeaderSub()}
 function renderHeader(){
   const e=S.role==='eddy';
   $('#roleIcon').innerHTML=face(e?'bear':'otter');
@@ -567,7 +585,7 @@ function renderOrders(){
         ${o.note?`<p class="d">💬 “${esc(o.note)}”</p>`:''}
       </div></div>
       <ol class="steps"><li class="on">${WHO[f].name} 주문</li><li class="${acc?'on':''}">${WHO[t].name} 접수</li><li>완료</li></ol>
-      <div class="oc-act">${act}<button class="s2" data-act="resend" data-id="${esc(o.id)}">링크 재전송</button></div>
+      <div class="oc-act">${act}<button class="s2" data-act="resend" data-id="${esc(o.id)}">${S.couple?'다시 보내기':'링크 재전송'}</button></div>
       <button class="oc-x" data-act="cancel" data-id="${esc(o.id)}">주문 취소</button>
     </div>`;
   }).join('');
@@ -629,11 +647,11 @@ function submitOrder(){
   if(!sel)return;
   const o={id:'ord_'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),category:sel.cat,title:sel.title,time:$('#oTime').value.trim(),note:$('#oNote').value.trim(),status:'pending',createdAt:today(),from:S.role};
   S.orders.unshift(o);save();closeSheet('orderSheet');
-  openShare(o,'new');
+  send(o,'new');
 }
 function acceptOrder(id){
   const o=S.orders.find(x=>x.id===id);if(!o)return;
-  o.status='accepted';save();openShare(o,'accept');
+  o.status='accepted';save();send(o,'accept');
 }
 function openDone(id){
   const o=S.orders.find(x=>x.id===id);if(!o)return;
@@ -664,7 +682,7 @@ function confirmDone(){
   if(o.category==='eat')o.review={rating:star,comment:($('#dCmt').value.trim()||'최고의 해적 만찬이었달!')};
   applyDone(o);S.orders=S.orders.filter(x=>x.id!==o.id);save();closeSheet('doneSheet');
   toast(o.category==='eat'?'리뷰가 저장됐달! 🦞':o.category==='play'?'🎉 미션 클리어! 기록이 쌓였달!':'💘 시크릿 로그에 조용히 기록되었달.');
-  openShare(o,'done');
+  send(o,'done');
 }
 
 /* ---------- 서버 없는 링크 동기화 ---------- */
@@ -719,24 +737,37 @@ function clean(o){
   if(!o||typeof o!=='object')return null;
   if(!CAT[o.category]||typeof o.id!=='string'||!o.title)return null;
   const s=(v,n)=>String(v??'').slice(0,n);
-  const r={id:s(o.id,40),category:o.category,title:s(o.title,60),time:s(o.time,60),note:s(o.note,200),status:['pending','accepted','completed'].includes(o.status)?o.status:'pending',createdAt:s(o.createdAt,20),from:fromOf(o)};
+  const r={id:s(o.id,40),category:o.category,title:s(o.title,60),time:s(o.time,60),note:s(o.note,200),status:['pending','accepted','completed','cancelled'].includes(o.status)?o.status:'pending',createdAt:s(o.createdAt,20),from:fromOf(o)};
   if(o.review&&typeof o.review==='object')r.review={rating:Math.min(5,Math.max(1,parseInt(o.review.rating)||5)),comment:s(o.review.comment,140)};
   if(o.doneDate)r.doneDate=s(o.doneDate,20);
   return r;
 }
-function importOrder(raw,fromUrl){
+function importOrder(raw,fromUrl,quiet){
   const o=clean(raw);
-  if(!o){toast('올바른 주문 링크가 아니달! 다시 확인해주쏘.');return}
-  if(o.status==='completed'){
-    applyDone(o);S.orders=S.orders.filter(x=>x.id!==o.id);save();showArrival(o,fromUrl);return;
+  if(!o){if(!quiet)toast('올바른 주문 링크가 아니달! 다시 확인해주쏘.');return null}
+  if(o.status==='cancelled'){
+    const had=S.orders.some(x=>x.id===o.id);
+    S.orders=S.orders.filter(x=>x.id!==o.id);save();
+    if(had)toast(`🙅 ${o.category==='love'?'시크릿 주문':'「'+o.title+'」'} 주문이 취소됐달`);
+    return null;
   }
-  if(S.doneIds.includes(o.id)){toast('이미 완료된 주문이달! 기록에서 확인하쏘.');return}
+  if(o.status==='completed'){
+    applyDone(o);S.orders=S.orders.filter(x=>x.id!==o.id);save();if(!quiet)showArrival(o,fromUrl);return o;
+  }
+  if(S.doneIds.includes(o.id)){if(!quiet)toast('이미 완료된 주문이달! 기록에서 확인하쏘.');return null}
   const i=S.orders.findIndex(x=>x.id===o.id),rank={pending:0,accepted:1};
   if(i>-1){if(rank[o.status]>=rank[S.orders[i].status])S.orders[i]={...S.orders[i],...o}}
   else S.orders.unshift(o);
-  save();showArrival(S.orders.find(x=>x.id===o.id)||o,fromUrl);
+  save();
+  const cur=S.orders.find(x=>x.id===o.id)||o;
+  if(!quiet)showArrival(cur,fromUrl);
+  return cur;
 }
+let lastArr={k:'',t:0};
 function showArrival(o,fromUrl){
+  const ak=o.id+':'+o.status;
+  if(ak===lastArr.k&&Date.now()-lastArr.t<60000&&arrived&&arrived.id===o.id)return;
+  lastArr={k:ak,t:Date.now()};
   arrived=o;
   const secret=o.category==='love'&&!loveOpen;
   const f=fromOf(o),t=toOf(o);
@@ -764,6 +795,138 @@ function importManual(){
 function pasteClip(){
   if(!navigator.clipboard||!navigator.clipboard.readText){$('#rcv').focus();toast('입력칸을 길게 눌러 붙여넣어 주쏘');return}
   navigator.clipboard.readText().then(t=>{$('#rcv').value=t;if(t)importManual()}).catch(()=>{$('#rcv').focus();toast('입력칸을 길게 눌러 붙여넣어 주쏘')});
+}
+
+/* ---------- 실시간 연결 (ntfy 중계 + 커플 코드 암호화) ---------- */
+const NTFY=(store.get('ntfy_base')||'https://ntfy.sh').replace(/\/$/,'');
+const APP_URL=location.href.split('#')[0].split('?')[0];
+let K=null,es=null,live='off',inQ=[],inT=null;
+const b64u={to:u=>{let t='';for(const x of u)t+=String.fromCharCode(x);return btoa(t).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')},
+  from:t=>{t=t.replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';return Uint8Array.from(atob(t),c=>c.charCodeAt(0))}};
+const normCode=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+const fmtCode=c=>normCode(c).replace(/(.{4})(?=.)/g,'$1-');
+const hex=u=>[...u].map(x=>x.toString(16).padStart(2,'0')).join('');
+async function sha(t){return new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))}
+async function keys(){
+  if(!S.couple||!(window.crypto&&crypto.subtle))return null;
+  if(K&&K.code===S.couple)return K;
+  const base=hex(await sha('whsso-topic:'+S.couple)).slice(0,28);
+  const key=await crypto.subtle.importKey('raw',await sha('whsso-key:'+S.couple),'AES-GCM',false,['encrypt','decrypt']);
+  K={code:S.couple,key,topic:r=>`whsso_${base}_${r}`};
+  return K;
+}
+async function seal(o){
+  const k=await keys(),iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},k.key,new TextEncoder().encode(JSON.stringify(payload(o)))));
+  const all=new Uint8Array(12+ct.length);all.set(iv);all.set(ct,12);return b64u.to(all);
+}
+async function unseal(t){
+  const k=await keys();if(!k)throw new Error('no couple');
+  const all=b64u.from(t);
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:all.slice(0,12)},k.key,all.slice(12))));
+}
+async function publish(to,body){
+  const k=await keys();if(!k)throw new Error('no couple');
+  const r=await fetch(NTFY+'/',{method:'POST',body:JSON.stringify({topic:k.topic(to),title:'뭐하고 싶쏘?',icon:APP_URL+'icons/icon-192.png',...body})});
+  if(!r.ok)throw new Error('ntfy '+r.status);
+}
+async function pushOrder(o,kind){
+  const me=S.role,what=o.category==='love'?'🔒 시크릿 주문':`「${o.title}」`;
+  const msg={new:`${WHO[me].em} ${WHO[me].subj} 주문을 보냈달! ${what}`,resend:`${WHO[me].em} ${WHO[me].subj} 주문을 다시 보냈달! ${what}`,
+    accept:`${WHO[me].em} ${WHO[me].subj} 주문을 접수했달! ${what}`,done:`🎉 ${WHO[me].subj} 완료 기록을 남겼달! ${what}`,
+    cancel:`🙅 ${WHO[me].subj} 주문을 취소했달. ${what}`}[kind];
+  await publish(other(me),{message:msg,priority:kind==='new'||kind==='resend'?4:3,click:APP_URL+'#e='+(await seal(o))});
+}
+async function send(o,kind){
+  if(!S.couple){openShare(o,kind);return}
+  try{await pushOrder(o,kind);toast(`💌 ${WHO[other(S.role)].name}에게 바로 보냈달!`)}
+  catch(e){toast('바로 보내지 못했달. 카톡 링크로 보내쏘!');openShare(o,kind)}
+}
+function renderHeaderSub(){
+  $('#barS').textContent=!S.couple?'SP힐러 쏘달 대기중 · 로컬 비밀보장 100%'
+    :live==='on'?'🟢 실시간 연결됨 · 내용은 암호화 전송':live==='wait'?'🟡 실시간 연결하는 중…':'⚪ 실시간 연결 끊김 · 탭해서 확인';
+}
+function renderLinkBox(){
+  $('#linkBox').innerHTML=S.couple?'':`<div class="lk"><p><b>💞 ${WHO[other(S.role)].name}와 실시간 연결하기</b>카톡 링크 없이 바로 주고받고 알림도 받쏘!</p><button class="go" data-act="connect">연결하기</button></div>`;
+}
+function setLive(v){live=v;renderHeaderSub();if(!$('#connectSheet').hidden)renderConn()}
+async function startLive(){
+  stopLive();
+  const k=await keys();
+  if(!k||typeof EventSource==='undefined'){setLive('off');return}
+  setLive('wait');
+  const src=new EventSource(`${NTFY}/${k.topic(S.role)}/sse?since=${encodeURIComponent(S.lastMsg||'12h')}`);
+  es=src;
+  src.onopen=()=>{if(es===src)setLive('on')};
+  src.onerror=()=>{if(es===src)setLive(src.readyState===2?'off':'wait')};
+  src.onmessage=ev=>{let m;try{m=JSON.parse(ev.data)}catch(e){return}if(m.event&&m.event!=='message')return;onPush(m)};
+}
+function stopLive(){if(es){es.close();es=null}live='off'}
+function onPush(m){
+  if(!m||!m.id||S.seen.includes(m.id))return;
+  S.seen.unshift(m.id);S.seen=S.seen.slice(0,300);S.lastMsg=m.id;
+  const c=(m.click||'').match(/#e=([A-Za-z0-9_-]+)/);
+  if(!c){store.set(KEY,JSON.stringify(S));if(m.message)toast(m.message);return}
+  inQ.push(c[1]);clearTimeout(inT);inT=setTimeout(flushIn,350);
+}
+async function flushIn(){
+  const q=inQ.splice(0),got=[];
+  for(const c of q){try{got.push(await unseal(c))}catch(e){}}
+  if(!got.length){store.set(KEY,JSON.stringify(S));return}
+  if(got.length===1){importOrder(got[0],false);return}
+  let show=null;
+  for(const o of got){const r=importOrder(o,false,true);if(r&&(!show||(r.status==='pending'&&toOf(r)===S.role)))show=r}
+  toast(`📩 새 소식 ${got.length}개가 도착했달!`);
+  if(show)showArrival(show,false);
+}
+function newCode(){const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',r=crypto.getRandomValues(new Uint8Array(12));return [...r].map(x=>A[x%A.length]).join('')}
+async function linkWith(code){
+  S.couple=code;S.lastMsg='';K=null;save();await startLive();renderConn();
+}
+async function makeCouple(){
+  if(!(window.crypto&&crypto.subtle)){toast('이 브라우저에서는 연결할 수 없달. 앱 주소(https)로 열어주쏘.');return}
+  await linkWith(newCode());toast('💞 커플 코드를 만들었달! 상대에게 보내쏘.');
+}
+async function joinCouple(){
+  const c=normCode($('#codeIn').value);
+  if(c.length!==12){toast('코드 12자리를 정확히 넣어주쏘! (예: ABCD-EFGH-JKLM)');return}
+  if(!(window.crypto&&crypto.subtle)){toast('이 브라우저에서는 연결할 수 없달. 앱 주소(https)로 열어주쏘.');return}
+  await linkWith(c);
+  publish(other(S.role),{message:`💞 ${WHO[S.role].subj} 실시간 연결을 마쳤달! 이제 바로 주고받쏘.`,priority:3}).catch(()=>{});
+  toast('💞 연결됐달! 이제 주문이 바로 오간달.');
+}
+function shareCouple(){
+  const text=`[뭐하고 싶쏘?] 💞 실시간 연결 코드: ${fmtCode(S.couple)}\n앱 위쪽 [💞 연결하기] → 코드 입력에 넣어주쏘!\n${APP_URL}`;
+  if(navigator.share)navigator.share({text}).catch(e=>{if(!e||e.name!=='AbortError')copyText(text).then(()=>toast('복사했달! 카톡에 붙여넣어 보내쏘')).catch(()=>{})});
+  else copyText(text).then(()=>toast('복사했달! 카톡에 붙여넣어 보내쏘')).catch(()=>toast('코드를 길게 눌러 복사해주쏘'));
+}
+async function testPush(){
+  try{await publish(S.role,{message:'🔔 알림 테스트 성공이달! 상대가 주문하면 이렇게 온달.',priority:4});toast('테스트 알림을 보냈달! 몇 초 안에 와야 해.')}
+  catch(e){toast('보내지 못했달. 인터넷 연결을 확인하쏘.')}
+}
+async function renderConn(){
+  const me=S.role,ot=other(me),closeBtn='<button class="btn g" style="min-height:44px;font-size:15px;margin-top:12px" data-act="close" data-target="connectSheet">닫기</button>';
+  if(!S.couple){
+    $('#connBody').innerHTML=`<h3>💞 ${WHO[ot].name}와 실시간 연결하기</h3>
+      <p class="ds">연결하면 카톡 링크 없이 주문·접수·완료가 상대 폰에 바로 뜬달. 주문 내용은 둘만의 커플 코드로 암호화돼서 전달된달.</p>
+      <div class="step"><b>① 한 사람이 코드 만들기</b><button class="btn m" data-act="mkCode">새 커플 코드 만들기</button></div>
+      <div class="step"><b>② 다른 사람은 받은 코드 넣기</b><input class="in" id="codeIn" placeholder="예: ABCD-EFGH-JKLM" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn k" style="margin-top:8px" data-act="joinCode">코드로 연결하기</button></div>
+      <p class="ds" style="margin:12px 0 0">지금 이 폰은 <b>${WHO[me].em} ${WHO[me].name}</b> 폰이달. 아니라면 먼저 오른쪽 위에서 역할을 바꾸쏘.</p>${closeBtn}`;
+    return;
+  }
+  const k=await keys();if(!k)return;
+  const topic=k.topic(me),host=NTFY.replace(/^https?:\/\//,'');
+  const st=live==='on'?'🟢 실시간 연결됨':live==='wait'?'🟡 연결하는 중…':'⚪ 연결 끊김 (인터넷을 확인하쏘)';
+  $('#connBody').innerHTML=`<h3>💞 실시간 연결</h3>
+    <p class="ds" style="margin-bottom:6px">${st} · 이 폰: ${WHO[me].em} ${WHO[me].name}</p>
+    <div class="codebox">${fmtCode(S.couple)}</div>
+    <button class="btn m" data-act="shareCode">💬 ${WHO[ot].name}에게 코드 보내기</button>
+    <div class="step"><b>🔔 앱이 꺼져 있어도 알림 받기 (한 번만)</b><ol>
+      <li>ntfy 앱 설치<a class="btn g" href="https://play.google.com/store/apps/details?id=io.heckel.ntfy" target="_blank" rel="noopener">Play 스토어에서 ntfy 설치</a></li>
+      <li>내 알림 구독<a class="btn r" href="ntfy://${host}/${topic}">ntfy에서 구독하기</a></li>
+      <li>버튼이 안 되면 ntfy 앱 → ＋ → 아래 주제 이름 붙여넣기 → 구독<div class="code" style="margin-top:6px">${topic}</div><button class="btn g" style="min-height:40px;font-size:14px;margin-top:6px" data-act="copyTopic">주제 이름 복사</button></li>
+    </ol><button class="btn k" style="margin-top:12px;min-height:46px;font-size:16px" data-act="testPush">🔔 테스트 알림 보내기</button></div>
+    <button class="oc-x" style="margin-top:12px" data-act="unlink">연결 끊기</button>${closeBtn}`;
 }
 
 /* ---------- 메뉴 추가/삭제 ---------- */
@@ -818,21 +981,28 @@ document.addEventListener('click',e=>{
     case 'tab':switchTab(d.tab);break;
     case 'close':closeSheet(d.target);break;
     case 'role':openSheet('roleSheet');break;
-    case 'setRole':S.role=d.role;save();closeSheet('roleSheet');toast(`${WHO[d.role].em} ${WHO[d.role].name} 모드로 바꿨달`);break;
+    case 'setRole':S.role=d.role;save();closeSheet('roleSheet');if(S.couple)startLive();toast(`${WHO[d.role].em} ${WHO[d.role].name} 모드로 바꿨달`);break;
     case 'receive':openSheet('receiveSheet');break;
     case 'submitOrder':submitOrder();break;
     case 'accept':acceptOrder(d.id);break;
     case 'complete':openDone(d.id);break;
     case 'star':setStar(+d.v);break;
     case 'confirmDone':confirmDone();break;
-    case 'resend':{const o=S.orders.find(x=>x.id===d.id);if(o)openShare(o,'resend');break}
-    case 'cancel':twoTap(b,()=>{S.orders=S.orders.filter(x=>x.id!==d.id);save();toast('주문을 취소했달')},'한 번 더 누르면 취소돼요');break;
+    case 'resend':{const o=S.orders.find(x=>x.id===d.id);if(o){if(S.couple)send(o,'resend');else openShare(o,'resend')}break}
+    case 'cancel':twoTap(b,()=>{const o=S.orders.find(x=>x.id===d.id);S.orders=S.orders.filter(x=>x.id!==d.id);save();toast('주문을 취소했달');if(o&&S.couple)pushOrder({...o,status:'cancelled'},'cancel').catch(()=>{})},'한 번 더 누르면 취소돼요');break;
     case 'share':doShare();break;
     case 'copy':copyLink();break;
     case 'paste':pasteClip();break;
     case 'import':importManual();break;
     case 'add':openAdd(d.cat);break;
     case 'saveMenu':saveMenu();break;
+    case 'connect':closeSheet('roleSheet');renderConn();openSheet('connectSheet');break;
+    case 'mkCode':makeCouple();break;
+    case 'joinCode':joinCouple();break;
+    case 'shareCode':shareCouple();break;
+    case 'copyTopic':keys().then(k=>copyText(k.topic(S.role))).then(()=>toast('주제 이름을 복사했달! ntfy 앱에 붙여넣으쏘')).catch(()=>toast('주제 이름을 길게 눌러 복사해주쏘'));break;
+    case 'testPush':testPush();break;
+    case 'unlink':twoTap(b,()=>{stopLive();S.couple='';S.lastMsg='';K=null;save();renderConn();toast('연결을 끊었달. 이제 카톡 링크로 주고받쏘.')},'한 번 더 누르면 연결 끊기');break;
     case 'etab':eTab=+d.k;renderPicker();$('#eGrid').scrollTop=0;break;
     case 'pickEmoji':pickIcon=d.v;$('#mIcon').value=d.v==='svg:bunny'?'':d.v;renderPicker();break;
     case 'delMenu':twoTap(b,()=>{S.menus[d.cat]=S.menus[d.cat].filter(m=>m.id!==d.id);save()},'정말?');break;
@@ -867,7 +1037,8 @@ const hm=(location.hash+'&'+location.search).match(/[#?&](?:o|order)=([^&#]+)/);
 if(hm){
   try{incoming=dec(decodeURIComponent(hm[1]))}catch(e){toast('주문 링크가 손상됐달! 다시 받아주쏘.')}
 }
-if(hm||wantReceive){try{history.replaceState(null,'',location.pathname)}catch(e){}}
+const he=location.hash.match(/#e=([A-Za-z0-9_-]+)/);
+if(hm||he||wantReceive){try{history.replaceState(null,'',location.pathname)}catch(e){}}
 render();showLove();
 {
   const sp=$('#splash');
@@ -883,6 +1054,12 @@ render();showLove();
 if(!store.get('ssodal_welcomed'))openSheet('welcome');
 if(incoming)importOrder(incoming,true);
 if(wantReceive)openSheet('receiveSheet');
+function openSealed(t){unseal(t).then(o=>importOrder(o,false)).catch(()=>toast(S.couple?'알림 내용을 열 수 없달. 커플 코드가 맞는지 확인하쏘.':'먼저 💞 실시간 연결을 해주쏘!'))}
+if(he)openSealed(he[1]);
+addEventListener('hashchange',()=>{const m=location.hash.match(/#e=([A-Za-z0-9_-]+)/);if(!m)return;try{history.replaceState(null,'',location.pathname)}catch(e){}openSealed(m[1])});
+if(S.couple)startLive();
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&S.couple&&(!es||es.readyState===2))startLive()});
+addEventListener('online',()=>{if(S.couple)startLive()});
 addEventListener('hashchange',()=>{
   const m=location.hash.match(/#(?:o|order)=([^&#]+)/);if(!m)return;
   arrivedLink=location.href;
