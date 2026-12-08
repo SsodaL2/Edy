@@ -39,8 +39,22 @@ img{max-width:100%;height:auto;-webkit-user-drag:none;user-select:none}
 @media (max-width:370px){.vip{display:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<style>
+/* 시작 화면: 휴대폰 기본 시작 화면(민트 + 아이콘)을 이어받아 주아체 제목을 보여줌 */
+#splash{position:fixed;inset:0;z-index:100;background:var(--mint);display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding-bottom:6vh;transition:opacity .45s ease}
+.splash #splash{display:flex}
+.splash body{overflow:hidden}
+#splash img{width:min(40vw,180px);border-radius:28%;box-shadow:0 10px 28px rgba(0,80,78,.22)}
+#splash h1{margin:0;color:#fff;font-family:'Jua',sans-serif;font-weight:400;font-size:clamp(36px,11vw,46px);line-height:1;letter-spacing:-.5px;text-shadow:0 2px 0 rgba(0,90,88,.18);opacity:0;transform:translateY(6px);transition:opacity .3s,transform .3s}
+#splash.ready h1{opacity:1;transform:none}
+#splash.out{opacity:0;pointer-events:none}
+</style>
+<script>
+(function(){try{if(/[?&]splash\b/.test(location.search)||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true)document.documentElement.classList.add('splash')}catch(e){}})();
+</script>
 </head>
 <body>
+<div id="splash" aria-hidden="true"><img src="./icons/icon-512.png" alt=""><h1>뭐하고 싶쏘?</h1></div>
 
 <div class="app" id="app">
 
@@ -851,6 +865,17 @@ if(hm){
 }
 if(hm||wantReceive){try{history.replaceState(null,'',location.pathname)}catch(e){}}
 render();showLove();
+{
+  const sp=$('#splash');
+  if(sp&&document.documentElement.classList.contains('splash')){
+    const HOLD=2000; /* 글씨가 뜬 뒤 머무는 시간 */
+    let gone=false;
+    const hide=()=>{if(gone)return;gone=true;sp.classList.add('out');setTimeout(()=>{sp.remove();document.documentElement.classList.remove('splash')},480)};
+    sp.addEventListener('click',hide);
+    const font=document.fonts&&document.fonts.load?document.fonts.load("40px Jua","뭐하고 싶쏘?"):Promise.resolve();
+    Promise.race([font,new Promise(r=>setTimeout(r,1500))]).catch(()=>{}).then(()=>{sp.classList.add('ready');setTimeout(hide,HOLD)});
+  }
+}
 if(!store.get('ssodal_welcomed'))openSheet('welcome');
 if(incoming)importOrder(incoming,true);
 if(wantReceive)openSheet('receiveSheet');
