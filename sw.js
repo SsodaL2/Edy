@@ -1,5 +1,5 @@
 /* 뭐하고 싶쏘? — 오프라인 캐시용 서비스워커 */
-const VERSION = 'ssodal-v5';
+const VERSION = 'ssodal-v6';
 const SHELL = [
   './',
   './index.html',
@@ -12,7 +12,8 @@ const SHELL = [
   './img/eddy.png',
   './img/ssodal-face.png',
   './img/eddy-face.png',
-  './img/couple.webp'
+  './img/couple.webp',
+  './fonts/Jua.woff'
 ];
 
 self.addEventListener('install', (e) => {
