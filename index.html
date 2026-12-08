@@ -923,8 +923,8 @@ async function renderConn(){
     <button class="btn m" data-act="shareCode">💬 ${WHO[ot].name}에게 코드 보내기</button>
     <div class="step"><b>🔔 앱이 꺼져 있어도 알림 받기 (한 번만)</b><ol>
       <li>ntfy 앱 설치<a class="btn g" href="https://play.google.com/store/apps/details?id=io.heckel.ntfy" target="_blank" rel="noopener">Play 스토어에서 ntfy 설치</a></li>
-      <li>내 알림 구독<a class="btn r" href="ntfy://${host}/${topic}">ntfy에서 구독하기</a></li>
-      <li>버튼이 안 되면 ntfy 앱 → ＋ → 아래 주제 이름 붙여넣기 → 구독<div class="code" style="margin-top:6px">${topic}</div><button class="btn g" style="min-height:40px;font-size:14px;margin-top:6px" data-act="copyTopic">주제 이름 복사</button></li>
+      <li>내 알림 구독<a class="btn r" href="${/android/i.test(navigator.userAgent)?`intent://${host}/${topic}#Intent;scheme=ntfy;package=io.heckel.ntfy;S.browser_fallback_url=${encodeURIComponent('https://play.google.com/store/apps/details?id=io.heckel.ntfy')};end`:`ntfy://${host}/${topic}`}">ntfy에서 구독하기</a></li>
+      <li>버튼이 안 되면 직접 구독: 이 폰의 주제 이름 복사 → ntfy 앱 오른쪽 아래 ＋ → ‘주제 이름’ 칸에 붙여넣기 → 구독<div class="code" style="margin-top:6px">${topic}</div><button class="btn g" style="min-height:40px;font-size:14px;margin-top:6px" data-act="copyTopic">이 폰의 주제 이름 복사</button></li>
     </ol><button class="btn k" style="margin-top:12px;min-height:46px;font-size:16px" data-act="testPush">🔔 테스트 알림 보내기</button></div>
     <button class="oc-x" style="margin-top:12px" data-act="unlink">연결 끊기</button>${closeBtn}`;
 }
