@@ -667,7 +667,7 @@ function openDone(id){
       <label class="fl" for="dCmt">한 줄 리뷰</label><input class="in" id="dCmt" maxlength="120" placeholder="최고의 해적 만찬이었달!">`;
   else if(o.category==='play')body=`<p class="ds" style="text-align:center">🎉 “${esc(o.title)}” 미션 클리어 도장 쾅! 기록에 쌓아둘까?</p>`;
   else body=`<p class="ds" style="text-align:center">🕯️ “${esc(o.title)}”, 시크릿 로그에 날짜만 조용히 남긴달. 리뷰는 없쏘.</p>`;
-  $('#doneBody').innerHTML=`<div style="display:flex;justify-content:center;align-items:flex-end;gap:0"><div style="width:76px;height:91px">${art('otter')}</div><div style="width:76px;height:91px">${art('bear')}</div></div>
+  $('#doneBody').innerHTML=`<img src="./img/couple.webp" alt="쏘달과 에디" style="width:min(62%,200px);margin:0 auto">
     <h3 style="text-align:center;margin-top:6px">${o.category==='eat'?'완식 리뷰 남기기':o.category==='play'?'미션 클리어!':'시크릿 완료'}</h3>${body}
     <div class="row"><button class="btn g" data-act="close" data-target="doneSheet">아직이쏘</button><button class="btn ${o.category==='love'?'r':'k'}" data-act="confirmDone">완료 기록하기</button></div>`;
   openSheet('doneSheet');
