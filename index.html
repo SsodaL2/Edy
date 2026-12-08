@@ -132,7 +132,7 @@ img{max-width:100%;height:auto;-webkit-user-drag:none;user-select:none}
 .qt b{display:block;font-family:'Jua',sans-serif;font-weight:400;font-size:16px;line-height:1.2}
 .qt small{display:block;font-size:13px;color:var(--mute);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 </style>
-<section>
+<section id="quickSec">
   <div class="sh"><h3>✨ 오늘 이건 어떻쏘?<span class="sub2">오늘의 애정 시그널 빠르게 쏘기!</span></h3></div>
   <div class="qgrid" id="quick"></div>
 </section>
@@ -404,8 +404,8 @@ textarea.in{resize:none;font-size:14px}
     <h3>누구로 접속했쏘?</h3>
     <p class="ds" style="margin-bottom:0">이 휴대폰이 누구 건지 골라두쏘. 둘 다 주문하고, 받은 주문은 접수할 수 있달!</p>
     <div class="roles">
-      <button data-act="setRole" data-role="eddy" id="rEddy"><img src="./img/eddy.png" alt=""><b>에디</b><small>백곰 선장</small></button>
-      <button data-act="setRole" data-role="ssodal" id="rSsodal"><img src="./img/ssodal.png" alt=""><b>쏘달</b><small>해적 SP힐러</small></button>
+      <button data-act="setRole" data-role="eddy" id="rEddy"><img src="./img/eddy.png" alt=""><b>에디</b><small>SP 전략 선장</small></button>
+      <button data-act="setRole" data-role="ssodal" id="rSsodal"><img src="./img/ssodal.png" alt=""><b>쏘달</b><small>SP 힐러 항해사</small></button>
     </div>
     <button class="btn r" style="min-height:46px;font-size:16px;margin-top:12px" data-act="connect">💞 실시간 연결 설정</button>
     <button class="btn g" style="min-height:44px;font-size:15px;margin-top:8px" data-act="close" data-target="roleSheet">닫기</button>
@@ -449,7 +449,7 @@ const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},se
 const KEY='ssodal_app_v1';
 const CAT={eat:{label:'🦞 뭐먹고싶쏘',icon:'🍽️',meta:'배달팁 0원 · 쏘달 직배송'},play:{label:'♨️ 놀고싶쏘',icon:'🎈',meta:'퀘스트 보상 · 추억 +1'},love:{label:'💘 하고싶쏘',icon:'💌',meta:'리뷰 없음 · 기록만 남김'}};
 
-const DATA_VER=2;
+const DATA_VER=3;
 const DEFAULT_DATA={
   dataVer:DATA_VER,
   role:'eddy',
@@ -463,8 +463,11 @@ const DEFAULT_DATA={
   menus:{
     eat:[
       {id:'e1',title:'과메기 먹고싶쏘',desc:'제철 쫀득한 과메기와 신선한 해초 쌈',icon:'🐟'},
-      {id:'e2',title:'제철 방어회 한상',desc:'기름기 꽉 찬 대방어 + 데낄라 페어링',icon:'🍣'},
-      {id:'e3',title:'갈미조개 샤브샤브',desc:'SP힐러 쏘달 특제 해적 만찬',icon:'🦪'}
+      {id:'e2',title:'제철 방어회 한상',desc:'두툼 그 자체 대방어 + 쏘맥한잔 페어링',icon:'🍣'},
+      {id:'e3',title:'갈미조개 샤브샤브',desc:'SP힐러 쏘달 특제 해적 만찬',icon:'🦪'},
+      {id:'e4',title:'하얼빈 고기파티',desc:'고기랑 훠궈랑 뿌셔뿌셔',icon:'🍢'},
+      {id:'e5',title:'숯불 닭발 한판?',desc:'별미 숯불 닭발에 조개탕의 조화',icon:'🔥'},
+      {id:'e6',title:'만촌표 보약장어',desc:'캐러멜라이징된 양파와 어우러진 장어의 깊은 맛',icon:'🍱'}
     ],
     play:[
       {id:'p1',title:'심청이로 가고싶쏘',desc:'노곤노곤 허심청 사우나 코스',icon:'♨️'},
@@ -549,7 +552,7 @@ function renderHero(){
         <path d="M0 130Q90 96 190 126T400 112V180H0Z" fill="#efc47e"/>
         <path d="M0 160Q120 134 240 156T400 150V180H0Z" fill="#e3ae62"/>
       </svg>
-      <div class="hero-tx"><p class="kick">쏘달 주방 영업중</p><h2>${p?`에디 주문 ${p}건<br>접수 기다린달!`:'오늘은 쏘달도<br>주문해 볼까쏘?'}</h2><button class="pill" data-act="board">주문 현황 보기 ›</button></div>
+      <div class="hero-tx"><p class="kick">쏘달 주방 영업중</p><h2>${p?`에디 주문 ${p}건<br>접수 기다린달!`:'오늘은 쏘달도<br>주문해보겠쏘?'}</h2><button class="pill" data-act="board">주문 현황 보기 ›</button></div>
       <div class="hero-art">${art('otter')}</div></div>`;
   }
 }
@@ -613,6 +616,7 @@ function renderNav(){
 /* ---------- 탭 & 잠금 ---------- */
 function switchTab(t){
   tab=t;
+  $('#quickSec').hidden=t!=='eat';
   document.querySelectorAll('.tab').forEach(s=>s.hidden=s.id!=='tab-'+t);
   if(t!=='love'){loveOpen=false;$('#pin').value=''}
   showLove();renderOrders();renderNav();
