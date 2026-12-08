@@ -1,5 +1,5 @@
 /* 뭐하고 싶쏘? — 오프라인 캐시용 서비스워커 */
-const VERSION = 'ssodal-v14';
+const VERSION = 'ssodal-v15';
 const SHELL = [
   './',
   './index.html',
@@ -36,7 +36,7 @@ self.addEventListener('fetch', (e) => {
   // 페이지 이동: 새 버전 우선, 오프라인이면 캐시
   if (req.mode === 'navigate') {
     e.respondWith(
-      fetch(req)
+      fetch(new Request(req.url, { cache: 'no-cache', credentials: 'same-origin' }))
         .then((res) => {
           const copy = res.clone();
           caches.open(VERSION).then((c) => c.put('./index.html', copy));

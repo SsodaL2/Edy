@@ -1100,7 +1100,18 @@ addEventListener('hashchange',()=>{
 });
 
 if('serviceWorker' in navigator&&location.protocol==='https:'&&window.top===window){
-  try{navigator.serviceWorker.register('./sw.js').catch(()=>{})}catch(e){}
+  /* 새 버전이 배포되면: 앱을 다시 볼 때 확인하고, 받으면 한 번 새로고침 */
+  const hadCtrl=!!navigator.serviceWorker.controller;let reloaded=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{
+    if(!hadCtrl||reloaded)return;reloaded=true;
+    const busy=document.querySelector('.sheet:not([hidden]) input:focus,.sheet:not([hidden]) textarea:focus');
+    if(busy){toast('새 버전이 준비됐달! 앱을 다시 열면 적용돼.');return}
+    location.reload();
+  });
+  try{navigator.serviceWorker.register('./sw.js').then(reg=>{
+    const check=()=>{if(document.visibilityState==='visible')reg.update().catch(()=>{})};
+    document.addEventListener('visibilitychange',check);setInterval(check,30*60*1000);
+  }).catch(()=>{})}catch(e){}
 }
 }
 </script>
