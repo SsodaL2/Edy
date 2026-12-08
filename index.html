@@ -352,6 +352,7 @@ textarea.in{resize:none;font-size:14px}
     <div style="width:80px;height:96px;margin:0 auto 6px" id="shArt"></div>
     <h3 id="shTitle">주문서가 생성되었달!</h3>
     <p class="ds" id="shDesc"></p>
+    <div class="note" id="shNote" style="text-align:left;margin:0 0 12px" hidden></div>
     <div class="code" id="shBox"></div>
     <div class="stack">
       <button class="btn m" data-act="share">💬 카톡으로 보내기</button>
@@ -700,8 +701,11 @@ function shareText(o,url){
   const what=o.category==='love'?'🔒 시크릿 주문':`「${o.title}」`;
   return `[뭐하고 싶쏘?] ${head}\n${what}\n${url}`;
 }
-function openShare(o,mode){
+function openShare(o,mode,why){
   share={o,url:linkFor(o)};
+  const nt=$('#shNote');nt.hidden=!why;
+  if(why==='unlinked')nt.innerHTML=`💡 <b>이 화면에는 실시간 연결이 안 돼 있달.</b> 알림을 눌러 일반 브라우저가 열렸다면 홈 화면의 ‘뭐하고 싶쏘?’ 앱에서 다시 보내쏘. 아직 연결 전이라면 <button class="lnk" style="min-height:28px;color:var(--rose)" data-act="connect">💞 연결하기</button>`;
+  else if(why)nt.innerHTML=`⚠️ <b>바로 보내지 못했달.</b> ${esc(why)} 급하면 아래 카톡 링크로 보내쏘.`;
   const f=fromOf(o),t=toOf(o);
   const T={new:[`${WHO[f].name}의 주문서가 생성되었달!`,`서버를 거치지 않는 비밀 주문 링크야. ${WHO[t].name}에게 카톡으로 보내면 눌러서 바로 등록한달.`],
     accept:[`${WHO[t].name} 접수완료! 답장 보내쏘`,`이 링크를 받으면 ${WHO[f].name} 앱에도 “접수완료”로 바뀐달.`],
@@ -831,8 +835,27 @@ async function unseal(t){
 }
 async function publish(to,body){
   const k=await keys();if(!k)throw new Error('no couple');
-  const r=await fetch(NTFY+'/',{method:'POST',body:JSON.stringify({topic:k.topic(to),title:'뭐하고 싶쏘?',icon:APP_URL+'icons/icon-192.png',...body})});
-  if(!r.ok)throw new Error('ntfy '+r.status);
+  const data=JSON.stringify({topic:k.topic(to),title:'뭐하고 싶쏘?',icon:APP_URL+'icons/icon-192.png',...body});
+  let last;
+  for(let i=0;i<3;i++){            /* 잠깐 실패하면 두 번 더 시도 */
+    if(i)await new Promise(r=>setTimeout(r,i*1500));
+    const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),9000);
+    try{
+      const r=await fetch(NTFY+'/',{method:'POST',body:data,signal:ac.signal});
+      clearTimeout(tm);
+      if(r.ok)return;
+      last=new Error('ntfy '+r.status);
+      if(r.status>=400&&r.status<500&&r.status!==429)break;
+    }catch(e){clearTimeout(tm);last=e}
+  }
+  throw last;
+}
+function whyFail(e){
+  const m=String(e&&e.message||e);
+  if(/429/.test(m))return '알림 서버가 잠깐 요청을 막았달(429). 1~2분 뒤 다시 보내보쏘.';
+  if(/ntfy 5\d\d/.test(m))return '알림 서버에 잠깐 문제가 있달('+m.replace('ntfy ','')+'). 조금 뒤 다시 보내보쏘.';
+  if(/ntfy \d+/.test(m))return '알림 서버가 거절했달('+m.replace('ntfy ','')+').';
+  return navigator.onLine===false?'인터넷이 끊겨 있달. 연결을 확인하쏘.':'인터넷 연결이 불안정해서 서버에 닿지 못했달.';
 }
 async function pushOrder(o,kind){
   const me=S.role,what=o.category==='love'?'🔒 시크릿 주문':`「${o.title}」`;
@@ -842,9 +865,13 @@ async function pushOrder(o,kind){
   await publish(other(me),{message:msg,priority:kind==='cancel'?3:4,click:APP_URL+'#e='+(await seal(o))});
 }
 async function send(o,kind){
-  if(!S.couple){openShare(o,kind);return}
-  try{await pushOrder(o,kind);toast(`💌 ${WHO[other(S.role)].name}에게 바로 보냈달!`)}
-  catch(e){toast('바로 보내지 못했달. 카톡 링크로 보내쏘!');openShare(o,kind)}
+  if(!S.couple){openShare(o,kind,'unlinked');return}
+  try{await pushOrder(o,kind);S.lastErr=null;store.set(KEY,JSON.stringify(S));toast(`💌 ${WHO[other(S.role)].name}에게 바로 보냈달!`)}
+  catch(e){
+    const why=whyFail(e);
+    S.lastErr={at:new Date().toLocaleString('ko-KR'),why,raw:String(e&&e.message||e).slice(0,80)};store.set(KEY,JSON.stringify(S));
+    openShare(o,kind,why);
+  }
 }
 function renderHeaderSub(){
   $('#barS').textContent=!S.couple?'SP힐러 쏘달 대기중 · 로컬 비밀보장 100%'
@@ -920,7 +947,7 @@ async function renderConn(){
   }
   const k=await keys();if(!k)return;
   const topic=k.topic(me),host=NTFY.replace(/^https?:\/\//,'');
-  const st=live==='on'?'🟢 실시간 연결됨':live==='wait'?'🟡 연결하는 중…':'⚪ 연결 끊김 (인터넷을 확인하쏘)';
+  const st=(live==='on'?'🟢 실시간 연결됨':live==='wait'?'🟡 연결하는 중…':'⚪ 연결 끊김 (인터넷을 확인하쏘)')+(S.lastErr?`<br><span style="color:#b45309">마지막 전송 실패: ${esc(S.lastErr.at)} · ${esc(S.lastErr.raw)}</span>`:'');
   $('#connBody').innerHTML=`<h3>💞 실시간 연결</h3>
     <p class="ds" style="margin-bottom:6px">${st} · 이 폰: ${WHO[me].em} ${WHO[me].name}</p>
     <div class="codebox">${fmtCode(S.couple)}</div>
@@ -1000,7 +1027,7 @@ document.addEventListener('click',e=>{
     case 'import':importManual();break;
     case 'add':openAdd(d.cat);break;
     case 'saveMenu':saveMenu();break;
-    case 'connect':closeSheet('roleSheet');renderConn();openSheet('connectSheet');break;
+    case 'connect':closeSheet('roleSheet');closeSheet('shareSheet');renderConn();openSheet('connectSheet');break;
     case 'mkCode':makeCouple();break;
     case 'joinCode':joinCouple();break;
     case 'shareCode':shareCouple();break;
