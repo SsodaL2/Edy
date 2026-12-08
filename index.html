@@ -835,7 +835,7 @@ async function pushOrder(o,kind){
   const msg={new:`${WHO[me].em} ${WHO[me].subj} 주문을 보냈달! ${what}`,resend:`${WHO[me].em} ${WHO[me].subj} 주문을 다시 보냈달! ${what}`,
     accept:`${WHO[me].em} ${WHO[me].subj} 주문을 접수했달! ${what}`,done:`🎉 ${WHO[me].subj} 완료 기록을 남겼달! ${what}`,
     cancel:`🙅 ${WHO[me].subj} 주문을 취소했달. ${what}`}[kind];
-  await publish(other(me),{message:msg,priority:kind==='new'||kind==='resend'?4:3,click:APP_URL+'#e='+(await seal(o))});
+  await publish(other(me),{message:msg,priority:kind==='cancel'?3:4,click:APP_URL+'#e='+(await seal(o))});
 }
 async function send(o,kind){
   if(!S.couple){openShare(o,kind);return}
