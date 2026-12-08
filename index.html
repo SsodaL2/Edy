@@ -41,10 +41,10 @@ img{max-width:100%;height:auto;-webkit-user-drag:none;user-select:none}
 </style>
 <style>
 /* 시작 화면: 휴대폰 기본 시작 화면(민트 + 아이콘)을 이어받아 주아체 제목을 보여줌 */
-#splash{position:fixed;inset:0;z-index:100;background:var(--mint);display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding-bottom:6vh;transition:opacity .45s ease}
+#splash{position:fixed;inset:0;z-index:100;background:var(--mint);display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding-bottom:6vh;transition:opacity .45s ease}
 .splash #splash{display:flex}
 .splash body{overflow:hidden}
-#splash img{width:min(40vw,180px);border-radius:28%;box-shadow:0 10px 28px rgba(0,80,78,.22)}
+#splash img{width:min(78vw,340px);filter:drop-shadow(0 10px 22px rgba(0,80,78,.25))}
 #splash h1{margin:0;color:#fff;font-family:'Jua',sans-serif;font-weight:400;font-size:clamp(36px,11vw,46px);line-height:1;letter-spacing:-.5px;text-shadow:0 2px 0 rgba(0,90,88,.18);opacity:0;transform:translateY(6px);transition:opacity .3s,transform .3s}
 #splash.ready h1{opacity:1;transform:none}
 #splash.out{opacity:0;pointer-events:none}
@@ -54,7 +54,7 @@ img{max-width:100%;height:auto;-webkit-user-drag:none;user-select:none}
 </script>
 </head>
 <body>
-<div id="splash" aria-hidden="true"><img src="./icons/icon-512.png" alt=""><h1>뭐하고 싶쏘?</h1></div>
+<div id="splash" aria-hidden="true"><img src="./img/couple.webp" alt=""><h1>뭐하고 싶쏘?</h1></div>
 
 <div class="app" id="app">
 
@@ -239,7 +239,7 @@ img{max-width:100%;height:auto;-webkit-user-drag:none;user-select:none}
 .nav .bd{position:absolute;top:2px;left:calc(50% + 10px);background:var(--rose);color:#fff;font-size:11px;font-weight:700;min-width:18px;height:18px;border-radius:9px;display:grid;place-items:center;padding:0 5px}
 </style>
 <nav class="nav" aria-label="메뉴">
-  <button data-act="tab" data-tab="eat" id="nav-eat" class="on"><span class="ic">🦞</span><span class="lb">뭐먹고싶쏘</span></button>
+  <button data-act="tab" data-tab="eat" id="nav-eat" class="on"><span class="ic">🦞</span><span class="lb">먹고싶쏘</span></button>
   <button data-act="tab" data-tab="play" id="nav-play"><span class="ic">♨️</span><span class="lb">놀고싶쏘</span></button>
   <button data-act="tab" data-tab="love" id="nav-love" class="lv"><span class="ic">💘</span><span class="lb">하고싶쏘</span></button>
 </nav>
@@ -282,7 +282,7 @@ textarea.in{resize:none;font-size:14px}
 .roles small{font-size:12px;color:var(--mute)}
 .wel{border:4px solid var(--mint);text-align:center}
 .wel .pic{background:var(--mint-50);border-radius:18px;padding:10px 0;margin-bottom:12px;display:flex;justify-content:center;gap:0;align-items:flex-end}
-.wel .pic img{width:118px}
+.wel .pic img{width:min(100%,250px)}
 .xmas{display:inline-block;background:#e33b3b;color:#fff;font-size:12px;font-weight:700;padding:4px 12px;border-radius:99px;margin-bottom:8px}
 .quote{font-size:14px;line-height:1.65;color:#3d474e;background:#f6f8f9;border-radius:16px;padding:14px;text-align:left;word-break:keep-all;margin:10px 0 0}
 .snow{position:absolute;inset:0;overflow:hidden;pointer-events:none}
@@ -309,10 +309,10 @@ textarea.in{resize:none;font-size:14px}
 <div class="sheet center" id="welcome" data-lock="1" hidden>
   <div class="snow"><i style="left:8%;animation-duration:7s"></i><i style="left:22%;animation-duration:9s;animation-delay:-3s"></i><i style="left:37%;animation-duration:6s;animation-delay:-1s"></i><i style="left:51%;animation-duration:10s;animation-delay:-5s"></i><i style="left:66%;animation-duration:8s;animation-delay:-2s"></i><i style="left:80%;animation-duration:7.5s;animation-delay:-4s"></i><i style="left:92%;animation-duration:9.5s;animation-delay:-6s"></i></div>
   <div class="sc wel">
-    <div class="pic"><img src="./img/ssodal.png" alt="쏘달"><img src="./img/eddy.png" alt="에디"></div>
+    <div class="pic"><img src="./img/couple.webp" alt="쏘달과 에디"></div>
     <span class="xmas">🎄 MERRY CHRISTMAS &amp; NEW VOYAGE</span>
     <h3>출항을 환영한달! 🏴‍☠️</h3>
-    <p class="quote">"에디, 쏘달과 행복한 신혼 항해를 함께 떠나게 된 것을 환영한달! 앞으로 쏘달과 인생의 바다를 정복하며 전설을 써 보겠쏘? 그대의 전투력 향상을 위해 언제나 해적 만찬으로 당신의 대미지를 감소하고 공격력의 500%만큼 치유하는 SP힐러 쏘달이 여기 있달!"</p>
+    <p class="quote">"에디, 쏘달과 행복한 신혼 항해를 함께 떠나게 된 것을 환영한달! 앞으로 쏘달과 인생의 바다를 정복하며 전설을 쓸 준비 됐쏘? 그대의 전투력 향상을 위해 언제나 해적 만찬을 준비할 쏘달의 선물어플이 도착했달! 당신에게 오는 대미지를 감소하고 공격력의 500%만큼 치유하는 SP힐러 쏘달은 언제나 여기 있달!"</p>
     <button class="btn m" style="margin-top:16px" data-act="welcome">쏘달호 승선하기 ⚓</button>
   </div>
 </div>
@@ -515,7 +515,7 @@ function renderHero(){
     $('#hero').innerHTML=`<div class="hero night">
       <svg class="deco" viewBox="0 0 400 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
         <g fill="#fff"><circle cx="30" cy="24" r="1.6"/><circle cx="120" cy="16" r="1.2"/><circle cx="190" cy="40" r="1.8"/><circle cx="250" cy="14" r="1.3"/><circle cx="160" cy="70" r="1"/><circle cx="60" cy="60" r="1.1"/><circle cx="380" cy="60" r="1.4"/></g>
-        <path d="M318 22a20 20 0 1 0 22 30a16 16 0 1 1 -22 -30z" fill="#f7e7b0"/>
+        <path d="M206 14a18 18 0 1 0 20 27a14 14 0 1 1 -20 -27z" fill="#f7e7b0"/>
         <path d="M0 150Q60 136 120 150T240 150T400 146V180H0Z" fill="#14343f"/>
       </svg>
       <div class="hero-tx"><p class="kick">에디 선장님 전용관</p><h2>${p?`쏘달이 보낸 주문<br>${p}건 도착했달!`:'오늘 소원은<br>무엇이든 배달한달!'}</h2><button class="pill" data-act="board">진행 중 주문 ${n}건 ›</button></div>
